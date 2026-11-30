@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   BookOpen,
   Download,
-  TreePine,
+  TreeDeciduous,
   Printer,
   Sparkles,
   Edit3,
@@ -985,7 +985,7 @@ export const AnnualReportView: React.FC<AnnualReportViewProps> = ({
 
                 {sec.highlight && (
                   <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 print:break-inside-avoid">
-                    <TreePine className="w-8 h-8 text-emerald-700 shrink-0" />
+                    <TreeDeciduous className="w-8 h-8 text-emerald-700 shrink-0" />
                     <div>
                       <div className="text-slate-900">
                         <span className="font-mono text-xl font-bold tabular-nums">{sec.highlight.value}</span>{' '}

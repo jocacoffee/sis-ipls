@@ -23,7 +23,7 @@ import { calculateIndicatorPerformance, detectMeasurementInconsistencies } from 
 import { isAutoIndicator } from '../../services/autoCalc';
 import { acceptsMonthlyEntry } from '../../services/periodicity';
 import { calculateCNJIDS } from '../../services/idsCalculator';
-import { computeGHGInventory, GHGYearInventory, hasGHGData, ISOLATED_SYSTEM_UNTIL, sinFactorFor, sumGHGInventories, TREES_PER_TCO2E } from '../../services/ghgInventory';
+import { computeGHGInventory, GHGYearInventory, hasGHGData, ISOLATED_SYSTEM_UNTIL, sinFactorFor, sumGHGInventories, TREE_BIOMES, treeBiomeFor, treesFor } from '../../services/ghgInventory';
 
 export interface ToolDefinition {
   name: string;
@@ -621,7 +621,8 @@ export const TOOLS: ToolDefinition[] = [
         escopo2_tCO2e: t(inv.scope2),
         escopo3_tCO2e: t(inv.scope3),
         total_tCO2e: t(inv.total),
-        arvores_equivalentes: inv.total ? Math.round(inv.total * TREES_PER_TCO2E) : null,
+        arvores_equivalentes: inv.total ? treesFor(inv.total, treeBiomeFor(org.id)) : null,
+        arvores_bioma: `${TREE_BIOMES[treeBiomeFor(org.id)].label} (árvores nativas em restauração, 20 anos; estimativa de divulgação, não fator oficial)`,
         co2_biogenico_t: t(inv.biogenic),
         fontes: inv.lines
           .filter(l => l.activity != null || l.tCO2e != null)

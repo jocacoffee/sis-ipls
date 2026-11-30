@@ -1,5 +1,5 @@
 import { ghgReportText, GHGInventoryData, treesOf } from './ghgReport';
-import { TREES_PER_TCO2E } from './ghgInventory';
+import { TREE_BIOMES, treeBiomeFor, treeFactorNote } from './ghgInventory';
 /**
  * Textos do Relatório Anual montados a partir dos dados do órgão selecionado
  * (seção judiciária, TRF1 2º grau ou consolidado da 1ª Região).
@@ -201,14 +201,15 @@ export function buildAnnualReportSections(args: BuildArgs): AnnualReportSection[
   if (args.ghg) {
     s6 = ghgReportText(args.ghg, year, labels.acronym);
     const inv = args.ghg.series.find(s => s.year === year);
-    const trees = treesOf(inv?.total);
+    const biome = treeBiomeFor(args.ghg.orgId);
+    const trees = treesOf(inv?.total, args.ghg.orgId);
     if (inv?.total && trees) {
       s6Highlight = {
         value: trees.toLocaleString('pt-BR'),
         label: 'árvores equivalentes',
         note:
-          `Árvores de Mata Atlântica necessárias para fixar, em 20 anos, as ${fmt(inv.total, 2)} tCO2e emitidas por ${labels.acronym} em ${year} ` +
-          `(${TREES_PER_TCO2E.toLocaleString('pt-BR')} árvores por tCO2e; estimativa de divulgação, não fator oficial de compensação).`
+          `Árvores nativas ${TREE_BIOMES[biome].of} necessárias para fixar, em 20 anos, as ${fmt(inv.total, 2)} tCO2e emitidas por ${labels.acronym} em ${year} ` +
+          `(${treeFactorNote(biome)}; estimativa de divulgação, não fator oficial de compensação).`
       };
     }
   } else {

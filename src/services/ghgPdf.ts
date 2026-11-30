@@ -5,10 +5,12 @@ import {
   FUEL_EF,
   FUGITIVE_GASES,
   GWP,
-  TREES_PER_TCO2E,
+  TREE_BIOMES,
+  treeBiomeFor,
+  treeFactorNote,
   YEAR_FACTORS
 } from './ghgInventory';
-import { comparableVariation, fmtT, GHGInventoryData, topEntries, treesOf } from './ghgReport';
+import { comparableVariation, fmtT, GHGInventoryData, topEntries, treesOf as treesOfOrg } from './ghgReport';
 
 interface GHGPdfOptions {
   data: GHGInventoryData;
@@ -27,6 +29,8 @@ export function generateGHGInventoryPdf({ data, year, labels, organizationName }
   if (!inv) throw new Error(`Sem inventário calculado para ${year}.`);
   const prev = data.series.find(s => s.year === year - 1);
   const travel = data.travel[year];
+  const biome = treeBiomeFor(data.orgId);
+  const treesOf = (t: number | null | undefined) => treesOfOrg(t, data.orgId);
 
   const pdf = new jsPDF('p', 'mm', 'a4');
   // A fonte padrão do jsPDF (WinAnsi) não tem subscritos: CO₂ vira CO2, CH₄ vira CH4
@@ -322,8 +326,8 @@ export function generateGHGInventoryPdf({ data, year, labels, organizationName }
     pdf.setFontSize(7);
     pdf.setTextColor(51, 65, 85);
     const note = pdf.splitTextToSize(
-      `Número de árvores de Mata Atlântica necessárias para fixar, em 20 anos de crescimento, as emissões de ${year} ` +
-      `(${TREES_PER_TCO2E.toLocaleString('pt-BR')} árvores por tCO2e, cerca de 140 kg de CO2 por árvore). Estimativa de divulgação, não fator oficial de compensação.`,
+      `Número de árvores nativas ${TREE_BIOMES[biome].of} necessárias para fixar, em 20 anos de crescimento, as emissões de ${year} ` +
+      `(${treeFactorNote(biome).replace(/₂/g, '2')}). Estimativa de divulgação, não fator oficial de compensação.`,
       CW - 2 * colW - 6
     ) as string[];
     note.forEach((ln, i) => pdf.text(ln, M + 2 * colW + 4, y + 5.5 + i * 3.3));
@@ -431,7 +435,7 @@ export function generateGHGInventoryPdf({ data, year, labels, organizationName }
     if (travel.byOrg.length > 1) {
       table(
         [{ title: 'Unidade', w: 60 }, { title: 'Trechos', w: 40, align: 'r' }, { title: 'tCO₂e', w: 40, align: 'r' }, { title: 'Árvores equivalentes', w: 40, align: 'r' }],
-        [...travel.byOrg].sort((a, b) => b.t - a.t).map(o => [o.acronym, fmtN(o.trips), fmtT(o.t), fmtN(treesOf(o.t))])
+        [...travel.byOrg].sort((a, b) => b.t - a.t).map(o => [o.acronym, fmtN(o.trips), fmtT(o.t), fmtN(treesOfOrg(o.t, o.acronym))])
       );
     } else {
       table(

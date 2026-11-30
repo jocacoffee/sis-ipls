@@ -1,5 +1,5 @@
 import type { GHGYearInventory } from './ghgInventory';
-import { TREES_PER_TCO2E } from './ghgInventory';
+import { TREE_BIOMES, treeBiomeFor, treeFactorNote, treesFor } from './ghgInventory';
 import type { TravelYearStats } from '../components/TravelEmissionsCharts';
 
 /** Resposta de GET /api/ghg/inventory. */
@@ -21,7 +21,8 @@ export const fmtT = (v: number | null | undefined, digits = 2) =>
 const fmtN = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
 const fmtPct = (v: number) => `${v > 0 ? '+' : ''}${v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 
-export const treesOf = (t: number | null | undefined) => (t == null ? null : Math.round(t * TREES_PER_TCO2E));
+/** Árvores equivalentes no bioma do órgão (ver TREE_BIOMES). */
+export const treesOf = (t: number | null | undefined, orgId?: string | null) => treesFor(t, treeBiomeFor(orgId));
 
 /** Variação anual só quando os dois anos estão completos e sem escopo faltando. */
 export function comparableVariation(inv: GHGYearInventory, prev?: GHGYearInventory): number | null {
@@ -68,11 +69,12 @@ export function ghgReportText(data: GHGInventoryData, year: number, acronym: str
     parts.push(`O exercício está em curso: a energia elétrica foi lançada em ${inv.energyMonths} de 12 meses, e a comparação anual será feita no fechamento.`);
   }
 
-  const trees = treesOf(inv.total);
+  const biome = treeBiomeFor(data.orgId);
+  const trees = treesFor(inv.total, biome);
   if (trees) {
     parts.push(
-      `Em termos de divulgação, as emissões do ano equivalem a cerca de ${fmtN(trees)} árvores de Mata Atlântica crescendo por 20 anos ` +
-      `(${TREES_PER_TCO2E.toLocaleString('pt-BR')} árvores por tCO₂e; estimativa, não fator oficial de compensação).`
+      `Em termos de divulgação, as emissões do ano equivalem a cerca de ${fmtN(trees)} árvores nativas ${TREE_BIOMES[biome].of} crescendo por 20 anos ` +
+      `(${treeFactorNote(biome)}; estimativa, não fator oficial de compensação).`
     );
   }
 

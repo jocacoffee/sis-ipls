@@ -22,12 +22,53 @@ import type { Indicator, IndicatorMeasurement } from '../types';
  */
 
 /**
- * Árvores equivalentes: árvores de Mata Atlântica necessárias para fixar 1 tCO2e em 20 anos de
- * crescimento (7,14 árvores/tCO2e; cerca de 140 kg de CO2 por árvore). Estimativa de divulgação,
- * não um fator oficial de compensação: varia com espécie, região, densidade e manejo.
- * Referência: LACERDA, J. S. "Afinal, quanto carbono uma árvore sequestra?", O Eco.
+ * Árvores equivalentes: árvores nativas plantadas em restauração necessárias para fixar 1 tCO2e
+ * em 20 anos de crescimento, no bioma do órgão. Estimativa de divulgação, não um fator oficial de
+ * compensação: varia com espécie, solo, clima, densidade e manejo. Não há fator oficial por bioma.
+ * - Mata Atlântica: 140 kg CO2e por árvore (7,14 árvores/tCO2e), projeção conservadora de plantios
+ *   da SOS Mata Atlântica medidos pela ESALQ/USP (LACERDA, J. S. "Afinal, quanto carbono uma árvore
+ *   sequestra?", O Eco).
+ * - Amazônia: 200 kg CO2e por árvore (5 árvores/tCO2e). Plantio de restauração na Amazônia acumula
+ *   cerca de 17 tCO2e/ha/ano até os 20 anos (ICMBio, Projeto Gestão Florestal, FLONA do Bom Futuro/RO,
+ *   2023), cerca de 340 tCO2e/ha; com 1.667 mudas/ha (espaçamento 3 × 2 m), cerca de 204 kg por árvore.
+ *   Florestas regeneradas amazônicas estocam cerca de 1,9 vez o carbono das de Mata Atlântica aos
+ *   20 anos (Gardon, Rodrigues e Santos, 2023).
+ * - Cerrado: 130 kg CO2e por árvore (7,7 árvores/tCO2e), valor de referência de calculadoras de
+ *   compensação. O Cerrado guarda boa parte do carbono nas raízes e no solo e cresce mais devagar
+ *   acima do solo; não há estudo de 20 anos de plantios do bioma com a mesma metodologia.
  */
-export const TREES_PER_TCO2E = 7.14;
+export type TreeBiome = 'AMAZONIA' | 'CERRADO' | 'MATA_ATLANTICA';
+
+export const TREE_BIOMES: Record<TreeBiome, { label: string; of: string; kgPerTree: number; treesPerTCO2e: number }> = {
+  AMAZONIA: { label: 'Amazônia', of: 'da Amazônia', kgPerTree: 200, treesPerTCO2e: 5 },
+  CERRADO: { label: 'Cerrado', of: 'do Cerrado', kgPerTree: 130, treesPerTCO2e: 7.69 },
+  MATA_ATLANTICA: { label: 'Mata Atlântica', of: 'da Mata Atlântica', kgPerTree: 140, treesPerTCO2e: 7.14 }
+};
+
+/** Bioma predominante na capital de cada UF da 1ª Região (mapa de biomas do IBGE). */
+const UF_BIOME: Record<string, TreeBiome> = {
+  AC: 'AMAZONIA', AM: 'AMAZONIA', AP: 'AMAZONIA', PA: 'AMAZONIA', RO: 'AMAZONIA', RR: 'AMAZONIA', MA: 'AMAZONIA',
+  DF: 'CERRADO', GO: 'CERRADO', MT: 'CERRADO', TO: 'CERRADO', PI: 'CERRADO',
+  BA: 'MATA_ATLANTICA'
+};
+
+/** Bioma das árvores equivalentes do órgão: o da capital da UF (TRF1: sede em Brasília, Cerrado). */
+export function treeBiomeFor(orgIdOrUf?: string | null): TreeBiome {
+  const s = (orgIdOrUf || '').trim();
+  // Aceita id do órgão (org-sjrr), sigla (SJRR, TRF1) ou UF (RR)
+  const uf = /^(?:org-)?sj([a-z]{2})$/i.exec(s)?.[1] ?? (/^(?:org-)?trf1$/i.test(s) ? 'DF' : s);
+  return UF_BIOME[uf.toUpperCase()] ?? 'MATA_ATLANTICA';
+}
+
+/** Árvores equivalentes de uma emissão (tCO2e) no bioma indicado. */
+export const treesFor = (t: number | null | undefined, biome: TreeBiome): number | null =>
+  t == null ? null : Math.round(t * TREE_BIOMES[biome].treesPerTCO2e);
+
+/** Frase curta com o fator usado, para notas de rodapé. */
+export const treeFactorNote = (biome: TreeBiome) => {
+  const b = TREE_BIOMES[biome];
+  return `${b.treesPerTCO2e.toLocaleString('pt-BR')} árvores por tCO₂e, cerca de ${b.kgPerTree} kg de CO₂ por árvore ${b.of} em 20 anos`;
+};
 
 /** GWP-100 do 5º Relatório do IPCC (AR5), adotado pela Ferramenta GHG Protocol. */
 export const GWP = { CH4: 28, N2O: 265, HFC32: 677, HFC125: 3170, HFC134a: 1300, HFC143a: 4800, HCFC22: 1760, CO2: 1 };

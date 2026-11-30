@@ -1,6 +1,6 @@
 import React from 'react';
-import { Plane, Route, MapPin, Building2, CalendarDays, TreePine } from 'lucide-react';
-import { TREES_PER_TCO2E } from '../services/ghgInventory';
+import { Plane, Route, MapPin, Building2, CalendarDays, TreeDeciduous } from 'lucide-react';
+import { TREE_BIOMES, TreeBiome, treesFor } from '../services/ghgInventory';
 
 /** Estatísticas de viagens do ano, somadas trecho a trecho (vindas de /api/ghg/inventory). */
 export interface TravelYearStats {
@@ -119,7 +119,7 @@ const Donut: React.FC<{ parts: { label: string; value: number; km: number; t: nu
   );
 };
 
-export const TravelEmissionsCharts: React.FC<{ stats: TravelYearStats; year: number; consolidated: boolean }> = ({ stats, year, consolidated }) => {
+export const TravelEmissionsCharts: React.FC<{ stats: TravelYearStats; year: number; consolidated: boolean; biome: TreeBiome }> = ({ stats, year, consolidated, biome }) => {
   const destinations = Object.entries(stats.byDestination)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 8)
@@ -136,7 +136,7 @@ export const TravelEmissionsCharts: React.FC<{ stats: TravelYearStats; year: num
     .sort((a, b) => b.t - a.t)
     .map(o => ({ label: o.acronym, value: o.t, hint: `${o.acronym}: ${nf(o.t, 2)} tCO₂e em ${nf(o.trips)} trechos` }));
   const byMonth = stats.byMonth.map((m, i) => ({ label: MONTHS[i], value: m.t, hint: `${MONTHS[i]}/${year}: ${nf(m.t, 2)} tCO₂e em ${nf(m.trips)} trechos` }));
-  const trees = stats.tCO2e * TREES_PER_TCO2E;
+  const trees = treesFor(stats.tCO2e, biome) ?? 0;
 
   return (
     <div className="space-y-4">
@@ -157,11 +157,11 @@ export const TravelEmissionsCharts: React.FC<{ stats: TravelYearStats; year: num
           { label: 'Trechos', value: nf(stats.trips) },
           { label: 'Distância total', value: `${nf(stats.km)} km` },
           { label: 'Emissão total', value: `${nf(stats.tCO2e, 2)} tCO₂e` },
-          { label: 'Árvores equivalentes', value: nf(trees), icon: true }
+          { label: `Árvores equivalentes (${TREE_BIOMES[biome].label})`, value: nf(trees), icon: true }
         ].map(k => (
           <div key={k.label} className={card}>
             <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
-              {k.icon && <TreePine className="w-3.5 h-3.5 text-emerald-600" />}
+              {k.icon && <TreeDeciduous className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
               {k.label}
             </div>
             <div className="text-lg font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-1">{k.value}</div>
