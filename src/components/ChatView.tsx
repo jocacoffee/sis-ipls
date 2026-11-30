@@ -524,10 +524,10 @@ export const ChatView: React.FC<ChatViewProps> = ({
               }`}
             >
               <div
-                className={`p-4 sm:p-5 rounded-3xl text-xs leading-relaxed ${
+                className={`p-4 sm:p-5 rounded-3xl font-chat text-[13.5px] leading-[1.6] antialiased ${
                   isUser
                     ? 'bg-emerald-600 text-white rounded-br-xs shadow-xs font-medium'
-                    : 'bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 text-slate-800 dark:text-slate-200 rounded-bl-xs shadow-xs'
+                    : 'bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 text-slate-900 dark:text-slate-100 rounded-bl-xs shadow-xs'
                 }`}
               >
                 {/* Provider / Model Badge if available */}
@@ -567,7 +567,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                       {msg.sources.map((s, idx) => (
                         <div
                           key={idx}
-                          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] shadow-2xs"
+                          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11.5px] shadow-2xs"
                         >
                           {s.type === 'DADO_ESTRUTURADO' && <Database className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />}
                           {s.type === 'DOCUMENTO' && <FileText className="w-3 h-3 text-blue-600 dark:text-blue-400" />}
@@ -604,7 +604,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                         <button
                           key={idx}
                           onClick={() => handleSendMessage(q)}
-                          className="text-[11px] font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-xl transition-colors text-left"
+                          className="text-[11.5px] font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-xl transition-colors text-left"
                         >
                           {q}
                         </button>
@@ -653,7 +653,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
 
         {isLoading && draft && (
           <div data-msg-id={draft.id} className="flex flex-col items-start max-w-3xl mr-auto" aria-live="polite" aria-busy="true">
-            <div className="p-4 sm:p-5 rounded-3xl text-xs leading-relaxed bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 text-slate-800 dark:text-slate-200 rounded-bl-xs shadow-xs">
+            <div className="p-4 sm:p-5 rounded-3xl font-chat text-[13.5px] leading-[1.6] antialiased bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 text-slate-900 dark:text-slate-100 rounded-bl-xs shadow-xs">
               <div className="flex items-center gap-2 mb-2 pb-2 border-b border-slate-200/60 dark:border-slate-700/60 text-[10px] font-semibold text-emerald-800 dark:text-emerald-300">
                 <Sparkles className="w-3 h-3 text-emerald-600 animate-pulse" />
                 Escrevendo a resposta…
@@ -689,7 +689,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
             value={inputQuery}
             onChange={e => setInputQuery(e.target.value)}
             placeholder="Pergunte sobre consumo, metas, relatórios, faturas ou ações estruturantes..."
-            className="flex-1 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs"
+            className="flex-1 font-chat text-[13.5px] bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs"
           />
 
           <button

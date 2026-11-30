@@ -2,6 +2,13 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Fonte do chat com IA: Inter, desenhada para leitura em tela (tamanho óptico automático) */
+@utility font-chat {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-optical-sizing: auto;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
 @layer base {
   :root {
     color-scheme: light;

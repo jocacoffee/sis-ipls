@@ -29,12 +29,12 @@ export function normalizeMath(text: string): string {
     .join('');
 }
 const components: Components = {
-  p: ({ children }) => <p className="mb-2.5 last:mb-0 leading-relaxed">{children}</p>,
-  h1: ({ children }) => <h3 className="mt-3 mb-2 text-sm font-bold text-slate-900 dark:text-white first:mt-0">{children}</h3>,
-  h2: ({ children }) => <h3 className="mt-3 mb-2 text-sm font-bold text-slate-900 dark:text-white first:mt-0">{children}</h3>,
-  h3: ({ children }) => <h4 className="mt-3 mb-1.5 text-xs font-bold text-slate-900 dark:text-white first:mt-0">{children}</h4>,
-  h4: ({ children }) => <h4 className="mt-2 mb-1 text-xs font-bold text-slate-800 dark:text-slate-100">{children}</h4>,
-  strong: ({ children }) => <strong className="font-bold text-slate-900 dark:text-white">{children}</strong>,
+  p: ({ children }) => <p className="mb-3 last:mb-0">{children}</p>,
+  h1: ({ children }) => <h3 className="mt-4 mb-2 text-[15px] font-semibold tracking-[-0.01em] text-slate-900 dark:text-white first:mt-0">{children}</h3>,
+  h2: ({ children }) => <h3 className="mt-4 mb-2 text-[15px] font-semibold tracking-[-0.01em] text-slate-900 dark:text-white first:mt-0">{children}</h3>,
+  h3: ({ children }) => <h4 className="mt-3.5 mb-1.5 text-[14px] font-semibold text-slate-900 dark:text-white first:mt-0">{children}</h4>,
+  h4: ({ children }) => <h4 className="mt-2.5 mb-1 text-[13.5px] font-semibold text-slate-800 dark:text-slate-100">{children}</h4>,
+  strong: ({ children }) => <strong className="font-semibold text-slate-950 dark:text-white">{children}</strong>,
   em: ({ children }) => <em className="italic">{children}</em>,
   ul: ({ children }) => <ul className="mb-2.5 ml-4 list-disc space-y-1 marker:text-emerald-600">{children}</ul>,
   ol: ({ children }) => <ol className="mb-2.5 ml-4 list-decimal space-y-1 marker:text-emerald-700 marker:font-semibold">{children}</ol>,
@@ -54,14 +54,14 @@ const components: Components = {
     className ? (
       <code className={`${className} block`}>{children}</code>
     ) : (
-      <code className="rounded bg-slate-200/70 px-1 py-0.5 font-mono text-[11px] text-slate-800 dark:bg-slate-700 dark:text-slate-100">{children}</code>
+      <code className="rounded bg-slate-200/70 px-1 py-0.5 font-mono text-[12px] text-slate-800 dark:bg-slate-700 dark:text-slate-100">{children}</code>
     ),
   pre: ({ children }) => (
-    <pre className="mb-2.5 overflow-x-auto rounded-xl bg-slate-900 p-3 font-mono text-[11px] text-slate-100">{children}</pre>
+    <pre className="mb-2.5 overflow-x-auto rounded-xl bg-slate-900 p-3 font-mono text-[12px] text-slate-100">{children}</pre>
   ),
   table: ({ children }) => (
     <div className="mb-3 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-700 dark:bg-slate-900">
-      <table className="w-full border-collapse text-left text-[11.5px]">{children}</table>
+      <table className="w-full border-collapse text-left text-[12.5px]">{children}</table>
     </div>
   ),
   thead: ({ children }) => <thead className="bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">{children}</thead>,
@@ -80,7 +80,7 @@ const components: Components = {
 };
 
 export const ChatMarkdown: React.FC<{ text: string }> = ({ text }) => (
-  <div className="font-sans text-slate-800 dark:text-slate-200">
+  <div className="font-chat text-slate-900 dark:text-slate-100">
     <ReactMarkdown
       remarkPlugins={[remarkGfm, [remarkMath, { singleDollarTextMath: false }]]}
       rehypePlugins={[[rehypeKatex, { throwOnError: false, strict: false, trust: false, output: 'htmlAndMathml' }]]}
