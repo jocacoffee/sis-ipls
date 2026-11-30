@@ -12,6 +12,8 @@ import {
 import { OFFICIAL_THEMES } from '../data/officialThemes';
 import { drawBrasaoDaRepublicaPdf } from '../components/BrasaoDaRepublica';
 import { generateIndicatorNarrativeAnalysis } from './indicatorAnalysisText';
+import { themePdfColors, ThemePdfColors } from './themePdfPalette';
+import { odsForTheme } from '../data/themeOds';
 
 export interface GeneratePdfOptions {
   organizationName: string;
@@ -148,7 +150,7 @@ export function generateProgrammaticPdf(options: GeneratePdfOptions): void {
   // 1. Centralized Brasão das Armas Nacionais da República Federativa do Brasil
   const brasaoSize = 22; // mm
   drawBrasaoDaRepublicaPdf(pdf, pageWidth / 2, y + 2, brasaoSize);
-  y += brasaoSize + 5;
+  y += brasaoSize + 7;
 
   // Institutional Texts below Brasão
   pdf.setFont('helvetica', 'bold');
@@ -210,18 +212,19 @@ export function generateProgrammaticPdf(options: GeneratePdfOptions): void {
     pdf.setFontSize(8);
     pdf.setTextColor(6, 95, 70);
     pdf.text('SUMÁRIO EXECUTIVO DA ADMINISTRAÇÃO (DESTAQUES DO EXERCÍCIO)', margin + 3, y + 4.5);
-    y += 8.5;
+    // Texto começa abaixo da faixa (a linha de base fica ~2,6 mm abaixo do topo das letras)
+    y += 6.5 + 5;
 
     pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(7.5);
     pdf.setTextColor(51, 65, 85);
-    const splitSummary = pdf.splitTextToSize(executiveText.slice(0, 850), contentWidth);
+    const splitSummary = pdf.splitTextToSize(executiveText, contentWidth - 2);
     splitSummary.forEach((line: string) => {
       checkPageBreak(4);
-      pdf.text(line, margin, y);
+      pdf.text(line, margin + 1, y);
       y += 3.7;
     });
-    y += 3.5;
+    y += 4;
   }
 
   // =========================================================================
@@ -240,10 +243,13 @@ export function generateProgrammaticPdf(options: GeneratePdfOptions): void {
   const emAtencao = performances.filter(p => p.result.status === 'ATENCAO' || p.result.status === 'EM_VALIDACAO').length;
   const riscoDesvio = performances.filter(p => p.result.status === 'RISCO').length;
   const semDados = performances.filter(p => p.result.status === 'SEM_DADOS').length;
+  // Sem meta no exercício ou variável geral (tema 1): não entram como desvio
+  const semMeta = performances.filter(p => p.result.status === 'SEM_META' || p.result.status === 'VARIAVEL_GERAL').length;
 
   const pctAtingida = Math.round((metasAtingidas / Math.max(1, totalIndicators)) * 100);
   const pctConforme = Math.round((emConformidade / Math.max(1, totalIndicators)) * 100);
   const pctAtencao = Math.round((emAtencao / Math.max(1, totalIndicators)) * 100);
+  const share = (n: number) => (n / Math.max(1, totalIndicators)) * contentWidth;
 
   // 4 KPI Cards
   const kpiCardWidth = (contentWidth - 6) / 4;
@@ -279,31 +285,24 @@ export function generateProgrammaticPdf(options: GeneratePdfOptions): void {
 
   // Segmented Bar Chart
   const barH = 5;
-  const wAting = (pctAtingida / 100) * contentWidth;
-  const wConf = (pctConforme / 100) * contentWidth;
-  const wAtenc = (pctAtencao / 100) * contentWidth;
-  const wRisc = Math.max(0, contentWidth - wAting - wConf - wAtenc);
-
+  const segments: { n: number; color: [number, number, number] }[] = [
+    { n: metasAtingidas, color: [16, 185, 129] },
+    { n: emConformidade, color: [20, 184, 166] },
+    { n: emAtencao, color: [245, 158, 11] },
+    { n: riscoDesvio, color: [239, 68, 68] },
+    { n: semDados, color: [148, 163, 184] },
+    { n: semMeta, color: [226, 232, 240] }
+  ];
   let curX = margin;
-  if (wAting > 0) {
-    pdf.setFillColor(16, 185, 129);
-    pdf.rect(curX, y, wAting, barH, 'F');
-    curX += wAting;
-  }
-  if (wConf > 0) {
-    pdf.setFillColor(20, 184, 166);
-    pdf.rect(curX, y, wConf, barH, 'F');
-    curX += wConf;
-  }
-  if (wAtenc > 0) {
-    pdf.setFillColor(245, 158, 11);
-    pdf.rect(curX, y, wAtenc, barH, 'F');
-    curX += wAtenc;
-  }
-  if (wRisc > 0) {
-    pdf.setFillColor(239, 68, 68);
-    pdf.rect(curX, y, wRisc, barH, 'F');
-  }
+  pdf.setFillColor(241, 245, 249);
+  pdf.roundedRect(margin, y, contentWidth, barH, 1.2, 1.2, 'F');
+  segments.forEach(sg => {
+    const w = share(sg.n);
+    if (w <= 0) return;
+    pdf.setFillColor(sg.color[0], sg.color[1], sg.color[2]);
+    pdf.rect(curX, y, w, barH, 'F');
+    curX += w;
+  });
   y += barH + 2.5;
 
   // Chart Legend
@@ -313,7 +312,9 @@ export function generateProgrammaticPdf(options: GeneratePdfOptions): void {
     { label: `Atingidas: ${metasAtingidas} (${pctAtingida}%)`, color: [16, 185, 129] },
     { label: `Em Conformidade: ${emConformidade} (${pctConforme}%)`, color: [20, 184, 166] },
     { label: `Em Atenção: ${emAtencao}`, color: [245, 158, 11] },
-    { label: `Desvio / Sem Dados: ${riscoDesvio + semDados}`, color: [239, 68, 68] }
+    { label: `Risco de desvio: ${riscoDesvio}`, color: [239, 68, 68] },
+    { label: `Sem dados: ${semDados}`, color: [148, 163, 184] },
+    { label: `Sem meta / variável geral: ${semMeta}`, color: [226, 232, 240] }
   ];
 
   let legX = margin;
@@ -322,7 +323,7 @@ export function generateProgrammaticPdf(options: GeneratePdfOptions): void {
     pdf.rect(legX, y, 2.8, 2.8, 'F');
     pdf.setTextColor(51, 65, 85);
     pdf.text(item.label, legX + 4.2, y + 2.2);
-    legX += pdf.getTextWidth(item.label) + 8;
+    legX += pdf.getTextWidth(item.label) + 9;
   });
   y += 7;
 
@@ -333,9 +334,20 @@ export function generateProgrammaticPdf(options: GeneratePdfOptions): void {
   const drawSeparateIndicatorCard = (
     series: FiveYearIndicatorSeries,
     target: IndicatorTarget | undefined,
-    perf: { indicator: Indicator; target?: IndicatorTarget; result: IndicatorCalculationResult } | undefined
+    perf: { indicator: Indicator; target?: IndicatorTarget; result: IndicatorCalculationResult } | undefined,
+    tc: ThemePdfColors
   ) => {
-    const cardH = 55; // 55 mm height
+    // Texto da direita medido antes, para o cartão crescer em vez de o texto vazar
+    const narrative = generateIndicatorNarrativeAnalysis(series, target, perf?.result, year);
+    const nTextWidth = contentWidth - (72 + 8) - 2;
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(5.2);
+    const nBlocks = [narrative.targetDescription, narrative.achievementDescription, narrative.historicalComparison].map(
+      t => (pdf.splitTextToSize(t || '—', nTextWidth) as string[]).slice(0, 4)
+    );
+    const LINE = 2.35;
+    const narrativeH = 3.4 + nBlocks.reduce((a, b) => a + 2.5 + b.length * LINE + 1, 0);
+    const cardH = Math.max(55, 16.5 + Math.max(36, narrativeH) + 3);
     checkPageBreak(cardH + 4);
 
     const cardX = margin;
@@ -348,12 +360,14 @@ export function generateProgrammaticPdf(options: GeneratePdfOptions): void {
     pdf.setLineWidth(0.3);
     pdf.roundedRect(cardX, cardY, cardW, cardH, 2, 2, 'FD');
 
-    // 1. Header: Indicator Code & Title
-    pdf.setFillColor(241, 245, 249);
+    // 1. Header: Indicator Code & Title (faixa na cor do tema)
+    pdf.setFillColor(tc.light[0], tc.light[1], tc.light[2]);
     pdf.rect(cardX + 0.3, cardY + 0.3, cardW - 0.6, 7.5, 'F');
+    pdf.setFillColor(tc.main[0], tc.main[1], tc.main[2]);
+    pdf.rect(cardX + 0.3, cardY + 0.3, 1.2, cardH - 0.6, 'F');
 
     // Code badge
-    pdf.setFillColor(6, 95, 70);
+    pdf.setFillColor(tc.strong[0], tc.strong[1], tc.strong[2]);
     pdf.roundedRect(cardX + 2.5, cardY + 1.6, 11, 4.3, 0.8, 0.8, 'F');
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(6.5);
@@ -364,7 +378,13 @@ export function generateProgrammaticPdf(options: GeneratePdfOptions): void {
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(7.5);
     pdf.setTextColor(15, 23, 42);
-    const titleText = `${series.name} (${series.unit})`.slice(0, 68);
+    // Título limitado ao espaço entre o código e a etiqueta de situação
+    const titleMax = cardW - 15.5 - 26 - 6;
+    let titleText = `${series.name} (${series.unit})`;
+    if (pdf.getTextWidth(titleText) > titleMax) {
+      while (titleText.length > 4 && pdf.getTextWidth(`${titleText}…`) > titleMax) titleText = titleText.slice(0, -1);
+      titleText = `${titleText.trimEnd()}…`;
+    }
     pdf.text(titleText, cardX + 15.5, cardY + 4.8);
 
     // Status Badge on top-right
@@ -394,6 +414,11 @@ export function generateProgrammaticPdf(options: GeneratePdfOptions): void {
       badgeBg = [254, 242, 242];
       badgeBorder = [254, 202, 202];
       badgeText = [185, 28, 28];
+    } else if (status === 'SEM_DADOS' || status === 'SEM_META' || status === 'VARIAVEL_GERAL') {
+      statusLabel = status === 'SEM_DADOS' ? 'Sem dados' : status === 'SEM_META' ? 'Sem meta' : 'Variável geral';
+      badgeBg = [248, 250, 252];
+      badgeBorder = [226, 232, 240];
+      badgeText = [100, 116, 139];
     }
 
     const badgeW = 26;
@@ -446,7 +471,7 @@ export function generateProgrammaticPdf(options: GeneratePdfOptions): void {
     const chartLeft = cardX + 2.5;
     const chartTop = cardY + 16.5;
     const chartWidth = 72;
-    const chartHeight = 36;
+    const chartHeight = cardH - 19;
     const chartBottom = chartTop + chartHeight - 5;
     const chartPlotH = chartHeight - 11;
 
@@ -456,7 +481,7 @@ export function generateProgrammaticPdf(options: GeneratePdfOptions): void {
     pdf.setLineWidth(0.15);
     pdf.roundedRect(chartLeft, chartTop, chartWidth, chartHeight, 1, 1, 'FD');
 
-    const years = [2022, 2023, 2024, 2025, 2026];
+    const years = [year - 4, year - 3, year - 2, year - 1, year];
     const values = years.map(yr => series.years[yr]?.total || 0);
     const targetVal = series.target2026 || target?.targetValue || 0;
     const maxVal = Math.max(...values, targetVal, 1) * 1.2;
@@ -470,11 +495,9 @@ export function generateProgrammaticPdf(options: GeneratePdfOptions): void {
       const bX = chartLeft + 4 + idx * (barW + barGap);
       const bY = chartBottom - bH;
 
-      if (yr === year) {
-        pdf.setFillColor(5, 150, 105); // Emerald for current year
-      } else {
-        pdf.setFillColor(100, 116, 139); // Slate for historical years
-      }
+      // Cores do tema: anos anteriores no tom médio, ano do relatório no tom forte
+      const c = yr === year ? tc.text : tc.main;
+      pdf.setFillColor(c[0], c[1], c[2]);
       pdf.roundedRect(bX, bY, barW, bH, 0.6, 0.6, 'F');
 
       // Value label on top of bar
@@ -489,7 +512,8 @@ export function generateProgrammaticPdf(options: GeneratePdfOptions): void {
       // Year label below bar
       pdf.setFont('helvetica', 'normal');
       pdf.setFontSize(5.2);
-      pdf.setTextColor(yr === year ? 5 : 100, yr === year ? 150 : 116, yr === year ? 105 : 139);
+      if (yr === year) pdf.setTextColor(tc.text[0], tc.text[1], tc.text[2]);
+      else pdf.setTextColor(100, 116, 139);
       pdf.text(String(yr), bX + barW / 2, chartBottom + 3.8, { align: 'center' });
     });
 
@@ -508,66 +532,29 @@ export function generateProgrammaticPdf(options: GeneratePdfOptions): void {
 
     // 4. Right Side: Individual Explanatory Narrative Text (Target, Reach, Multi-year Comparison)
     const textLeft = chartLeft + chartWidth + 3.5;
-    const textWidth = cardW - (chartWidth + 8);
-    let curTextY = chartTop + 1.5;
+    let curTextY = chartTop + 2;
 
-    const narrative = generateIndicatorNarrativeAnalysis(series, target, perf?.result, year);
-
-    // Section title
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(6.2);
-    pdf.setTextColor(6, 95, 70);
-    pdf.text('ANÁLISE DA META E EVOLUÇÃO QUINQUENAL:', textLeft, curTextY);
-    curTextY += 3.2;
+    pdf.setTextColor(tc.text[0], tc.text[1], tc.text[2]);
+    pdf.text('ANÁLISE DA META E EVOLUÇÃO QUINQUENAL', textLeft, curTextY);
+    curTextY += 3.4;
 
-    // Paragraph 1: Sobre a Meta
-    pdf.setFont('helvetica', 'bold');
-    pdf.setFontSize(5.5);
-    pdf.setTextColor(30, 41, 59);
-    pdf.text('• Meta Aprovada:', textLeft, curTextY);
-    curTextY += 2.4;
-
-    pdf.setFont('helvetica', 'normal');
-    pdf.setFontSize(5.2);
-    pdf.setTextColor(71, 85, 105);
-    const splitTarget = pdf.splitTextToSize(narrative.targetDescription, textWidth);
-    splitTarget.slice(0, 3).forEach((line: string) => {
-      pdf.text(line, textLeft, curTextY);
-      curTextY += 2.4;
-    });
-
-    // Paragraph 2: Alcance do Indicador
-    curTextY += 0.8;
-    pdf.setFont('helvetica', 'bold');
-    pdf.setFontSize(5.5);
-    pdf.setTextColor(30, 41, 59);
-    pdf.text('• Alcance do Indicador:', textLeft, curTextY);
-    curTextY += 2.4;
-
-    pdf.setFont('helvetica', 'normal');
-    pdf.setFontSize(5.2);
-    pdf.setTextColor(71, 85, 105);
-    const splitReach = pdf.splitTextToSize(narrative.achievementDescription, textWidth);
-    splitReach.slice(0, 3).forEach((line: string) => {
-      pdf.text(line, textLeft, curTextY);
-      curTextY += 2.4;
-    });
-
-    // Paragraph 3: Comparação com Anos Anteriores
-    curTextY += 0.8;
-    pdf.setFont('helvetica', 'bold');
-    pdf.setFontSize(5.5);
-    pdf.setTextColor(30, 41, 59);
-    pdf.text('• Comparação com Anos Anteriores (2022–2026):', textLeft, curTextY);
-    curTextY += 2.4;
-
-    pdf.setFont('helvetica', 'normal');
-    pdf.setFontSize(5.2);
-    pdf.setTextColor(71, 85, 105);
-    const splitHist = pdf.splitTextToSize(narrative.historicalComparison, textWidth);
-    splitHist.slice(0, 3).forEach((line: string) => {
-      pdf.text(line, textLeft, curTextY);
-      curTextY += 2.4;
+    const titles = ['Meta aprovada', 'Alcance do indicador', `Comparação com anos anteriores (${year - 4}–${year})`];
+    nBlocks.forEach((lines, i) => {
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(5.5);
+      pdf.setTextColor(30, 41, 59);
+      pdf.text(titles[i], textLeft, curTextY);
+      curTextY += 2.5;
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(5.2);
+      pdf.setTextColor(71, 85, 105);
+      lines.forEach(line => {
+        pdf.text(line, textLeft, curTextY);
+        curTextY += LINE;
+      });
+      curTextY += 1;
     });
 
     y += cardH + 4;
@@ -608,19 +595,22 @@ export function generateProgrammaticPdf(options: GeneratePdfOptions): void {
     if (themePerfs.length === 0) return;
 
     checkPageBreak(25);
+    const tc = themePdfColors(theme.code);
 
-    // Theme Section Header Banner
-    pdf.setFillColor(241, 245, 249);
-    pdf.setDrawColor(203, 213, 225);
+    // Theme Section Header Banner (cores do tema, como na tela de Indicadores)
+    pdf.setFillColor(tc.light[0], tc.light[1], tc.light[2]);
+    pdf.setDrawColor(tc.border[0], tc.border[1], tc.border[2]);
     pdf.setLineWidth(0.4);
     pdf.roundedRect(margin, y, contentWidth, 7, 1.2, 1.2, 'FD');
+    pdf.setFillColor(tc.main[0], tc.main[1], tc.main[2]);
+    pdf.rect(margin, y + 0.2, 1.6, 6.6, 'F');
 
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(8);
-    pdf.setTextColor(15, 23, 42);
+    pdf.setTextColor(tc.text[0], tc.text[1], tc.text[2]);
     pdf.text(
       `TEMA ${theme.code} — ${theme.name.toUpperCase()} (${theme.cnjCategory || 'CNJ'})`,
-      margin + 3,
+      margin + 4,
       y + 4.8
     );
 
@@ -631,7 +621,7 @@ export function generateProgrammaticPdf(options: GeneratePdfOptions): void {
     y += 8.5;
 
     // Theme Summary Table Header
-    pdf.setFillColor(226, 232, 240);
+    pdf.setFillColor(tc.border[0], tc.border[1], tc.border[2]);
     pdf.rect(margin, y, contentWidth, 5.2, 'F');
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(6.5);
@@ -654,7 +644,7 @@ export function generateProgrammaticPdf(options: GeneratePdfOptions): void {
     themePerfs.forEach((item, rowIdx) => {
       checkPageBreak(5);
       if (rowIdx % 2 === 1) {
-        pdf.setFillColor(248, 250, 252);
+        pdf.setFillColor(tc.light[0], tc.light[1], tc.light[2]);
         pdf.rect(margin, y, contentWidth, 4.6, 'F');
       }
 
@@ -695,6 +685,12 @@ export function generateProgrammaticPdf(options: GeneratePdfOptions): void {
       } else if (item.result.status === 'SEM_DADOS') {
         stColor = [148, 163, 184];
         stText = 'S/ Dados';
+      } else if (item.result.status === 'SEM_META') {
+        stColor = [148, 163, 184];
+        stText = 'Sem meta';
+      } else if (item.result.status === 'VARIAVEL_GERAL') {
+        stColor = [148, 163, 184];
+        stText = 'Variável';
       }
 
       pdf.setFont('helvetica', 'bold');
@@ -717,18 +713,57 @@ export function generateProgrammaticPdf(options: GeneratePdfOptions): void {
     if (themeSeriesList.length > 0) {
       pdf.setFont('helvetica', 'bold');
       pdf.setFontSize(7.5);
-      pdf.setTextColor(6, 95, 70);
+      pdf.setTextColor(tc.text[0], tc.text[1], tc.text[2]);
       pdf.text(`Gráficos Individuais e Textos Analíticos — Tema ${theme.code}:`, margin, y);
       y += 4;
 
       themeSeriesList.forEach(series => {
         const perf = themePerfs.find(p => p.indicator.id === series.indicatorId || p.indicator.code === series.code);
         const target = perf?.target;
-        drawSeparateIndicatorCard(series, target, perf);
+        drawSeparateIndicatorCard(series, target, perf, tc);
       });
     }
 
-    y += 3;
+    // Rodapé do tema: ODS da Agenda 2030 buscados (ícone na cor oficial do ODS + número + nome)
+    const ods = odsForTheme(theme.code);
+    if (ods.length) {
+      const tile = 7;
+      checkPageBreak(tile + 8);
+      pdf.setDrawColor(tc.border[0], tc.border[1], tc.border[2]);
+      pdf.setLineWidth(0.3);
+      pdf.line(margin, y, margin + contentWidth, y);
+      y += 3.6;
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(6);
+      pdf.setTextColor(100, 116, 139);
+      pdf.text('OBJETIVOS DE DESENVOLVIMENTO SUSTENTÁVEL (AGENDA 2030 DA ONU) BUSCADOS COM ESTE TEMA', margin, y);
+      y += 1.8;
+      let ox = margin;
+      ods.forEach(o => {
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(6.6);
+        const nameW = pdf.getTextWidth(o.name);
+        if (ox + tile + 2.5 + nameW > margin + contentWidth) {
+          ox = margin;
+          y += tile + 2;
+          checkPageBreak(tile + 2);
+        }
+        pdf.setFillColor(o.rgb[0], o.rgb[1], o.rgb[2]);
+        pdf.roundedRect(ox, y, tile, tile, 0.8, 0.8, 'F');
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFontSize(4);
+        pdf.text('ODS', ox + tile / 2, y + 2.4, { align: 'center' });
+        pdf.setFontSize(9);
+        pdf.text(String(o.number), ox + tile / 2, y + 6, { align: 'center' });
+        pdf.setFontSize(6.6);
+        pdf.setTextColor(Math.round(o.rgb[0] * 0.75), Math.round(o.rgb[1] * 0.75), Math.round(o.rgb[2] * 0.75));
+        pdf.text(o.name, ox + tile + 2, y + tile / 2 + 1.1);
+        ox += tile + 2 + nameW + 6;
+      });
+      y += tile + 3;
+    }
+
+    y += 4;
   });
 
   // =========================================================================
