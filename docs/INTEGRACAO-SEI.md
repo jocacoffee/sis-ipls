@@ -45,9 +45,19 @@ O iPLS já tem o agente de coleta. Ele fica desligado até a configuração abai
 
 - **Processos monitorados** ficam em *Integrações (SEI / CNJ) → Coleta do SEI*, que por enquanto
   só aparece no perfil dev. O administrador cadastra processos de qualquer órgão; o master, do próprio.
+- **Categorias:** cada processo tem uma categoria (energia elétrica, água e esgoto, telefonia,
+  combustíveis ou outro). Os testes começam pela energia; as demais entram aos poucos. Enquanto
+  uma categoria não tiver a leitura automática da fatura (`READER_KINDS` em
+  `src/services/seiDocumentFilter.ts`), o agente só **identifica** os documentos que passam no
+  filtro, sem baixar (status IDENTIFICADO). Quando a leitura existir, esses documentos são lidos.
+- **Filtro por nome:** cada processo tem **termos** procurados no tipo (série) e no nome do
+  documento no SEI e **exclusões**. Não diferencia maiúsculas nem acentos, e o termo vale no início
+  de qualquer palavra ("Fatura" também pega "Faturamento"). Padrão da energia: termos `Fatura,
+  Nota Fiscal, Faturamento, Nota`; exclusões `Nota de Empenho, Nota Técnica, Nota Informativa,
+  Nota de Lançamento, Nota Explicativa, Nota de Sistema, Nota de Anulação, Despacho, Ofício,
+  Memorando, E-mail`. Os termos e as exclusões podem ser editados por processo na tela.
 - **Coleta:** para cada processo ativo, o agente faz o seguinte:
-  1. lista os documentos e filtra pelos tipos configurados (ex.: "Fatura") e pelo nível de acesso
-     (só públicos, por padrão);
+  1. lista os documentos e aplica o filtro de nomes e o nível de acesso (só públicos, por padrão);
   2. pula os documentos já vistos;
   3. baixa o PDF de cada documento novo;
   4. passa o PDF pela **mesma leitura do upload manual** (seção abaixo).

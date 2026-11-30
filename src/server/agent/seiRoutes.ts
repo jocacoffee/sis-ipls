@@ -15,13 +15,12 @@ import { canManageOrg, currentUser, requireLogin, requireRole } from '../auth';
 import { isConsolidatedOrg } from '../../services/orgScope';
 import { seiStatus } from './seiClient';
 import { isSyncRunning, normalizeProcessNumber, runSeiSync } from './seiSync';
+import { parseTerms, SEI_KIND_DEFAULTS, SEI_KINDS, SeiProcessKind } from '../../services/seiDocumentFilter';
 
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
-const typesOf = (v: unknown): string[] =>
-  (Array.isArray(v) ? v : typeof v === 'string' ? v.split(',') : [])
-    .map(x => text(x, 60))
-    .filter(Boolean)
-    .slice(0, 10);
+const kindOf = (v: unknown): SeiProcessKind | null => (SEI_KINDS.some(k => k.kind === v) ? (v as SeiProcessKind) : null);
+const describe = (p: SeiMonitoredProcess) =>
+  `${p.active ? 'ativo' : 'inativo'}; ${p.kind}; termos: ${p.documentTypes.join(', ') || 'todos'}; exclusões: ${(p.excludeTerms || []).join(', ') || 'nenhuma'}`;
 
 export function createSeiRouter() {
   const router = express.Router();
@@ -65,19 +64,21 @@ export function createSeiRouter() {
     if (db.seiProcesses.some(p => p.processNumber === processNumber && p.organizationId === organizationId)) {
       return res.status(409).json({ error: 'Este processo já está cadastrado para o órgão.' });
     }
+    const kind = kindOf(req.body?.kind) || 'ENERGIA';
     const proc: SeiMonitoredProcess = {
       id: `seiproc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       organizationId,
       processNumber,
       description: text(req.body?.description, 200) || undefined,
-      kind: 'ENERGIA',
-      documentTypes: typesOf(req.body?.documentTypes),
+      kind,
+      documentTypes: req.body?.documentTypes !== undefined ? parseTerms(req.body.documentTypes) : SEI_KIND_DEFAULTS[kind].terms,
+      excludeTerms: req.body?.excludeTerms !== undefined ? parseTerms(req.body.excludeTerms) : SEI_KIND_DEFAULTS[kind].exclude,
       active: true,
       createdAt: new Date().toISOString(),
       createdBy: currentUser()?.username || ''
     };
     db.seiProcesses.push(proc);
-    audit('CRIACAO', organizationId, proc.id, `Processo SEI monitorado: ${processNumber} (${proc.documentTypes.join(', ') || 'todos os tipos'})`);
+    audit('CRIACAO', organizationId, proc.id, `Processo SEI monitorado: ${processNumber} (${describe(proc)})`);
     await storage.saveNow();
     res.json(proc);
   });
@@ -86,11 +87,13 @@ export function createSeiRouter() {
     const proc = db.seiProcesses.find(p => p.id === req.params.id);
     if (!proc) return res.status(404).json({ error: 'Processo não encontrado.' });
     if (!canManageOrg(currentUser(), proc.organizationId)) return res.status(403).json({ error: 'Sem permissão para este órgão.' });
-    const before = `${proc.active ? 'ativo' : 'inativo'}; ${proc.documentTypes.join(', ')}`;
+    const before = describe(proc);
     if (typeof req.body?.active === 'boolean') proc.active = req.body.active;
     if (req.body?.description !== undefined) proc.description = text(req.body.description, 200) || undefined;
-    if (req.body?.documentTypes !== undefined) proc.documentTypes = typesOf(req.body.documentTypes);
-    audit('ALTERACAO', proc.organizationId, proc.id, `${proc.active ? 'ativo' : 'inativo'}; ${proc.documentTypes.join(', ')}`, before);
+    if (kindOf(req.body?.kind)) proc.kind = kindOf(req.body.kind)!;
+    if (req.body?.documentTypes !== undefined) proc.documentTypes = parseTerms(req.body.documentTypes);
+    if (req.body?.excludeTerms !== undefined) proc.excludeTerms = parseTerms(req.body.excludeTerms);
+    audit('ALTERACAO', proc.organizationId, proc.id, describe(proc), before);
     await storage.saveNow();
     res.json(proc);
   });

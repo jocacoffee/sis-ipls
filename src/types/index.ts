@@ -460,9 +460,15 @@ export interface SeiMonitoredProcess {
   /** Número do processo como aparece no SEI (ex.: 0001234-56.2024.4.01.8013). */
   processNumber: string;
   description?: string;
-  kind: 'ENERGIA';
-  /** Tipos de documento do SEI que contêm a fatura (ex.: "Fatura", "Nota Fiscal"). Vazio = todos. */
+  /** Categoria do processo (energia, água, telefonia, combustível…). Ver services/seiDocumentFilter. */
+  kind: 'ENERGIA' | 'AGUA' | 'TELEFONIA' | 'COMBUSTIVEL' | 'OUTRO';
+  /**
+   * Termos procurados no tipo e no nome do documento no SEI (ex.: "Fatura", "Nota Fiscal",
+   * "Faturamento", "Nota"), sem diferenciar maiúsculas nem acentos. Vazio = todos.
+   */
   documentTypes: string[];
+  /** Termos que excluem o documento mesmo que case com os de cima (ex.: "Nota de Empenho"). */
+  excludeTerms?: string[];
   /** Unidades consumidoras esperadas (opcional, só conferência). */
   consumerUnits?: string[];
   active: boolean;
@@ -481,8 +487,11 @@ export interface SeiSyncedDocument {
   seiDocumentId: string;
   seiDocumentNumber?: string;
   documentType: string;
+  /** Nome do documento na árvore do processo, quando o SEI informa. */
+  documentName?: string;
   documentDate?: string;
-  status: 'LANCADO' | 'PENDENTE' | 'IGNORADO' | 'ERRO';
+  /** IDENTIFICADO: passou no filtro, mas a categoria ainda não tem leitura automática (não baixado). */
+  status: 'LANCADO' | 'PENDENTE' | 'IGNORADO' | 'IDENTIFICADO' | 'ERRO';
   message?: string;
   plsDocumentId?: string;
   syncedAt: string;
@@ -523,6 +532,8 @@ export interface SeiSyncRun {
   launched: number;
   pending: number;
   ignored: number;
+  /** Documentos identificados pelo filtro em categorias ainda sem leitura automática. */
+  identified?: number;
   errors: number;
   log: string[];
 }

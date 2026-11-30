@@ -34,6 +34,8 @@ export interface SeiDocumentInfo {
   number?: string;
   /** Tipo do documento (série), ex.: "Fatura", "Nota Fiscal". */
   type: string;
+  /** Nome do documento na árvore do processo (ex.: "Fatura Energia 01/2026"), se o SEI informar. */
+  name?: string;
   date?: string;
   /** Nível de acesso informado pelo SEI, se houver (0 = público). */
   accessLevel?: string;
@@ -93,7 +95,7 @@ const folderFor = (processNumber: string) => processNumber.replace(/[^0-9A-Za-z]
 
 /**
  * Uma subpasta por processo, com o número só com dígitos (ex.: 00012345620244018013/),
- * contendo PDFs e, opcionalmente, documentos.json: [{ "arquivo", "tipo", "numero", "data" }].
+ * contendo PDFs e, opcionalmente, documentos.json: [{ "arquivo", "tipo", "nome", "numero", "data", "nivel" }].
  */
 class SimulatedSeiClient implements SeiClient {
   readonly mode = 'simulado' as const;
@@ -103,7 +105,7 @@ class SimulatedSeiClient implements SeiClient {
     const folder = path.join(this.dir, folderFor(processNumber));
     if (!fs.existsSync(folder)) return [];
     const metaFile = path.join(folder, 'documentos.json');
-    const meta: { arquivo: string; tipo?: string; numero?: string; data?: string }[] = fs.existsSync(metaFile)
+    const meta: { arquivo: string; tipo?: string; nome?: string; numero?: string; data?: string; nivel?: string }[] = fs.existsSync(metaFile)
       ? JSON.parse(fs.readFileSync(metaFile, 'utf-8'))
       : [];
     return fs
@@ -116,8 +118,9 @@ class SimulatedSeiClient implements SeiClient {
           id: `sim-${crypto.createHash('sha1').update(`${processNumber}/${f}`).digest('hex').slice(0, 12)}`,
           number: m?.numero,
           type: m?.tipo || 'Fatura',
+          name: m?.nome || f.replace(/\.pdf$/i, ''),
           date: m?.data,
-          accessLevel: '0',
+          accessLevel: m?.nivel ?? '0',
           ref: f
         };
       });
@@ -137,6 +140,7 @@ const SOAP_FIELDS = {
   documentId: ['IdDocumento'],
   documentNumber: ['DocumentoFormatado', 'NumeroDocumento'],
   documentType: ['Serie.Nome', 'NomeSerie', 'Serie'],
+  documentName: ['NomeArvore', 'Descricao', 'Especificacao'],
   documentDate: ['Data', 'DataGeracao'],
   accessLevel: ['NivelAcessoLocal', 'NivelAcessoGlobal', 'NivelAcesso'],
   contentBase64: ['ConteudoBase64', 'Conteudo', 'Arquivo'],
@@ -254,6 +258,7 @@ class SoapSeiClient implements SeiClient {
         id: field(p, SOAP_FIELDS.documentId) || '',
         number: field(p, SOAP_FIELDS.documentNumber),
         type: field(p, SOAP_FIELDS.documentType) || '',
+        name: field(p, SOAP_FIELDS.documentName),
         date: field(p, SOAP_FIELDS.documentDate),
         accessLevel: field(p, SOAP_FIELDS.accessLevel)
       }))

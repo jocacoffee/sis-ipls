@@ -1,11 +1,16 @@
 /**
  * Agente de coleta do SEI (Fase 3).
  *
- * Para cada processo monitorado ativo: lista os documentos no SEI, filtra pelos tipos
- * configurados (ex.: "Fatura") e pelo nível de acesso, pula os já vistos, baixa os novos e
+ * Para cada processo monitorado ativo: lista os documentos no SEI, filtra pelos termos do
+ * processo (ex.: Fatura, Nota Fiscal, Faturamento, Nota), com as exclusões (ex.: Nota de Empenho),
+ * no tipo e no nome do documento, e pelo nível de acesso; pula os já vistos, baixa os novos e
  * passa cada PDF pela mesma ingestão do upload manual (invoiceIngest.ts): leitura, IA local,
  * checagens e — só se tudo conferir — lançamento de CEE/GEE. O resto fica pendente para
  * validação humana na tela de Documentos.
+ *
+ * Categorias ainda sem leitura automática (água, telefonia, combustível…): o agente só
+ * IDENTIFICA os documentos que passam no filtro, sem baixar, para validar o filtro durante a
+ * expansão gradual. Quando a leitura daquela categoria existir, esses documentos são lidos.
  *
  * Variáveis:
  *   SEI_SYNC_HOUR               hora da execução diária automática (0–23; vazio = sem agendamento)
@@ -16,14 +21,13 @@ import { storage } from '../storage';
 import type { SeiMonitoredProcess, SeiSyncedDocument, SeiSyncRun } from '../../types';
 import { ingestEnergyInvoice } from '../invoiceIngest';
 import { SeiClient, SeiConfigError, seiClientFromEnv, seiStatus } from './seiClient';
+import { hasReader, kindLabel, matchSeiDocument, SEI_KIND_DEFAULTS } from '../../services/seiDocumentFilter';
 
 const env = process.env;
 const AGENT_ACTOR = { username: 'agente-sei', displayName: 'Agente de coleta do SEI' };
 const MAX_RUNS_KEPT = 60;
 
 let running: Promise<SeiSyncRun> | null = null;
-
-const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
 export const isSyncRunning = () => !!running;
 
@@ -108,19 +112,29 @@ async function doSync(opts: SyncOptions): Promise<SeiSyncRun> {
     }
     try {
       const docs = await client.listDocuments(proc.processNumber);
-      const wanted = proc.documentTypes.map(norm).filter(Boolean);
-      const candidates = docs.filter(d => !wanted.length || wanted.some(w => norm(d.type).includes(w)));
+      const kind = proc.kind || 'ENERGIA';
+      const reader = hasReader(kind);
+      const exclude = proc.excludeTerms ?? SEI_KIND_DEFAULTS[kind].exclude;
+      const checked = docs.map(d => ({ d, f: matchSeiDocument(d, proc.documentTypes, exclude) }));
+      const candidates = checked.filter(x => x.f.match);
+      const excluded = checked.filter(x => x.f.excludedBy);
       const seen = new Map(
         db.seiSyncedDocuments.filter(s => s.processId === proc.id).map(s => [s.seiDocumentId, s] as const)
       );
-      const fresh = candidates.filter(d => {
+      const fresh = candidates.filter(({ d }) => {
         const prev = seen.get(d.id);
-        return !prev || prev.status === 'ERRO';
+        // Identificado antes (sem leitor) volta a ser lido quando a categoria ganhar leitura automática
+        return !prev || prev.status === 'ERRO' || (prev.status === 'IDENTIFICADO' && reader);
       });
-      log(`${proc.processNumber}: ${docs.length} documento(s), ${candidates.length} do tipo esperado, ${fresh.length} novo(s).`);
+      log(
+        `${proc.processNumber} (${kindLabel(kind)}): ${docs.length} documento(s), ${candidates.length} pelo filtro` +
+          (excluded.length ? `, ${excluded.length} excluído(s) (${[...new Set(excluded.map(x => x.f.excludedBy))].join(', ')})` : '') +
+          `, ${fresh.length} novo(s).` +
+          (reader ? '' : ' Categoria sem leitura automática: documentos só identificados, sem download.')
+      );
 
-      for (const d of fresh) {
-        if (budget-- <= 0) break;
+      for (const { d, f } of fresh) {
+        if (reader && budget-- <= 0) break;
         run.newDocuments++;
         const record: SeiSyncedDocument = {
           id: `${proc.id}:${d.id}`,
@@ -129,6 +143,7 @@ async function doSync(opts: SyncOptions): Promise<SeiSyncRun> {
           seiDocumentId: d.id,
           seiDocumentNumber: d.number,
           documentType: d.type,
+          documentName: d.name,
           documentDate: d.date,
           status: 'ERRO',
           syncedAt: new Date().toISOString()
@@ -137,6 +152,9 @@ async function doSync(opts: SyncOptions): Promise<SeiSyncRun> {
           if (onlyPublic && d.accessLevel !== undefined && d.accessLevel !== '' && d.accessLevel !== '0') {
             record.status = 'IGNORADO';
             record.message = 'Documento com acesso restrito (coleta configurada só para públicos).';
+          } else if (!reader) {
+            record.status = 'IDENTIFICADO';
+            record.message = `Passou no filtro${f.term ? ` ("${f.term}")` : ''}. Leitura automática de faturas de ${kindLabel(kind).toLowerCase()} ainda não disponível; não foi baixado.`;
           } else {
             const content = await client.getContent(d, proc.processNumber);
             const result = await ingestEnergyInvoice({
@@ -173,8 +191,9 @@ async function doSync(opts: SyncOptions): Promise<SeiSyncRun> {
         if (record.status === 'LANCADO') run.launched++;
         else if (record.status === 'PENDENTE') run.pending++;
         else if (record.status === 'IGNORADO') run.ignored++;
+        else if (record.status === 'IDENTIFICADO') run.identified = (run.identified || 0) + 1;
         else run.errors++;
-        log(`  ${label} (${d.type}): ${record.status}${record.message ? ` — ${record.message}` : ''}`);
+        log(`  ${label} (${d.type}${d.name && d.name !== d.type ? ` — ${d.name}` : ''}): ${record.status}${record.message ? ` — ${record.message}` : ''}`);
         const k = db.seiSyncedDocuments.findIndex(x => x.id === record.id);
         if (k >= 0) db.seiSyncedDocuments[k] = record; else db.seiSyncedDocuments.push(record);
       }
@@ -191,8 +210,12 @@ async function doSync(opts: SyncOptions): Promise<SeiSyncRun> {
   }
 
   run.finishedAt = new Date().toISOString();
-  run.status = run.errors === 0 ? 'OK' : run.launched + run.pending + run.ignored > 0 ? 'PARCIAL' : 'ERRO';
-  log(`Fim: ${run.launched} lançado(s), ${run.pending} pendente(s), ${run.ignored} ignorado(s), ${run.errors} erro(s).`);
+  run.status = run.errors === 0 ? 'OK' : run.launched + run.pending + run.ignored + (run.identified || 0) > 0 ? 'PARCIAL' : 'ERRO';
+  log(
+    `Fim: ${run.launched} lançado(s), ${run.pending} pendente(s), ${run.ignored} ignorado(s)` +
+      (run.identified ? `, ${run.identified} identificado(s) sem leitura` : '') +
+      `, ${run.errors} erro(s).`
+  );
   await storage.saveNow();
   return run;
 }

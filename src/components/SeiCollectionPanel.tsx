@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshCw, Plus, Trash2, Power, AlertCircle, CheckCircle2, Clock, FileText, Bot } from 'lucide-react';
 import type { Organization, SeiMonitoredProcess, SeiSyncedDocument, SeiSyncRun } from '../types';
+import { hasReader, kindLabel, SEI_KIND_DEFAULTS, SEI_KINDS, SeiProcessKind } from '../services/seiDocumentFilter';
 
 interface SeiStatus {
   mode: 'soap' | 'simulado' | 'desligado';
@@ -21,6 +22,7 @@ const STATUS_STYLE: Record<SeiSyncedDocument['status'], string> = {
   LANCADO: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   PENDENTE: 'bg-amber-50 text-amber-800 border-amber-200',
   IGNORADO: 'bg-slate-100 text-slate-600 border-slate-200',
+  IDENTIFICADO: 'bg-sky-50 text-sky-800 border-sky-200',
   ERRO: 'bg-rose-50 text-rose-800 border-rose-200'
 };
 
@@ -40,7 +42,12 @@ export const SeiCollectionPanel: React.FC<Props> = ({ organizations, selectedOrg
   const [runs, setRuns] = useState<SeiSyncRun[]>([]);
   const [docs, setDocs] = useState<SeiSyncedDocument[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [form, setForm] = useState({ processNumber: '', description: '', documentTypes: 'Fatura, Nota Fiscal' });
+  const defaultsFor = (kind: SeiProcessKind) => ({
+    documentTypes: SEI_KIND_DEFAULTS[kind].terms.join(', '),
+    excludeTerms: SEI_KIND_DEFAULTS[kind].exclude.join(', ')
+  });
+  const [form, setForm] = useState({ processNumber: '', description: '', kind: 'ENERGIA' as SeiProcessKind, ...defaultsFor('ENERGIA') });
+  const [editing, setEditing] = useState<{ id: string; documentTypes: string; excludeTerms: string } | null>(null);
   const [openRun, setOpenRun] = useState<string | null>(null);
 
   const selected = organizations.find(o => o.id === selectedOrgId);
@@ -137,7 +144,11 @@ export const SeiCollectionPanel: React.FC<Props> = ({ organizations, selectedOrg
       {/* Processos monitorados */}
       <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
         <h3 className="text-sm font-bold text-slate-900">Processos monitorados</h3>
-        <p className="text-xs text-slate-500 mt-0.5">Processos SEI do contrato de energia de cada órgão. O agente lê os documentos dos tipos indicados.</p>
+        <p className="text-xs text-slate-500 mt-0.5">
+          Processos SEI de pagamento de cada órgão. O agente procura os <b>termos</b> no tipo e no nome de cada documento (sem diferenciar
+          maiúsculas nem acentos; "Fatura" também pega "Faturamento") e descarta os que tiverem uma <b>exclusão</b>. A leitura automática
+          começa pela energia elétrica; nas demais categorias o agente só identifica os documentos, sem baixar, para validar o filtro.
+        </p>
 
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-xs">
@@ -145,14 +156,15 @@ export const SeiCollectionPanel: React.FC<Props> = ({ organizations, selectedOrg
               <tr>
                 <th className="text-left py-2 pr-3">Processo</th>
                 {isConsolidated && <th className="text-left py-2 pr-3">Órgão</th>}
-                <th className="text-left py-2 pr-3">Tipos de documento</th>
+                <th className="text-left py-2 pr-3">Categoria</th>
+                <th className="text-left py-2 pr-3">Termos / exclusões</th>
                 <th className="text-left py-2 pr-3">Última coleta</th>
                 <th className="text-right py-2">Ações</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {processes.length === 0 && (
-                <tr><td colSpan={5} className="py-4 text-center text-slate-400">Nenhum processo cadastrado.</td></tr>
+                <tr><td colSpan={6} className="py-4 text-center text-slate-400">Nenhum processo cadastrado.</td></tr>
               )}
               {processes.map(p => {
                 const manage = canManage(p.organizationId);
@@ -163,7 +175,57 @@ export const SeiCollectionPanel: React.FC<Props> = ({ organizations, selectedOrg
                       {p.description && <div className="text-slate-500">{p.description}</div>}
                     </td>
                     {isConsolidated && <td className="py-2 pr-3 font-semibold">{orgAcr(p.organizationId)}</td>}
-                    <td className="py-2 pr-3 text-slate-600">{p.documentTypes.join(', ') || 'todos'}</td>
+                    <td className="py-2 pr-3">
+                      <div className="font-semibold text-slate-800">{kindLabel(p.kind)}</div>
+                      <div className={`text-[10px] ${hasReader(p.kind || 'ENERGIA') ? 'text-emerald-700' : 'text-sky-700'}`}>
+                        {hasReader(p.kind || 'ENERGIA') ? 'leitura automática' : 'só identifica'}
+                      </div>
+                    </td>
+                    <td className="py-2 pr-3 text-slate-600 max-w-[280px]">
+                      {editing?.id === p.id ? (
+                        <div className="space-y-1">
+                          <input value={editing.documentTypes} onChange={e => setEditing({ ...editing, documentTypes: e.target.value })} className="w-full rounded border border-slate-300 px-1.5 py-1" aria-label="Termos" />
+                          <input value={editing.excludeTerms} onChange={e => setEditing({ ...editing, excludeTerms: e.target.value })} className="w-full rounded border border-slate-300 px-1.5 py-1" aria-label="Exclusões" />
+                          <div className="flex gap-1">
+                            <button
+                              onClick={() =>
+                                act(async () => {
+                                  await api(`/api/sei/processes/${p.id}`, { method: 'PUT', body: JSON.stringify({ documentTypes: editing.documentTypes, excludeTerms: editing.excludeTerms }) });
+                                  setEditing(null);
+                                })
+                              }
+                              className="rounded bg-slate-900 px-2 py-0.5 text-[11px] font-bold text-white cursor-pointer"
+                            >
+                              Salvar
+                            </button>
+                            <button onClick={() => setEditing(null)} className="rounded border border-slate-300 px-2 py-0.5 text-[11px] cursor-pointer">Cancelar</button>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <div>{p.documentTypes.join(', ') || 'todos os documentos'}</div>
+                          {(p.excludeTerms ?? SEI_KIND_DEFAULTS[p.kind || 'ENERGIA'].exclude).length > 0 && (
+                            <div className="text-[11px] text-slate-400 truncate" title={(p.excludeTerms ?? SEI_KIND_DEFAULTS[p.kind || 'ENERGIA'].exclude).join(', ')}>
+                              exceto: {(p.excludeTerms ?? SEI_KIND_DEFAULTS[p.kind || 'ENERGIA'].exclude).join(', ')}
+                            </div>
+                          )}
+                          {canManage(p.organizationId) && (
+                            <button
+                              onClick={() =>
+                                setEditing({
+                                  id: p.id,
+                                  documentTypes: p.documentTypes.join(', '),
+                                  excludeTerms: (p.excludeTerms ?? SEI_KIND_DEFAULTS[p.kind || 'ENERGIA'].exclude).join(', ')
+                                })
+                              }
+                              className="text-[11px] font-semibold text-emerald-700 hover:underline cursor-pointer"
+                            >
+                              editar filtro
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </td>
                     <td className="py-2 pr-3">
                       <div className="flex items-center gap-1">
                         {p.lastSyncStatus === 'ERRO' ? <AlertCircle className="w-3.5 h-3.5 text-rose-600" /> : p.lastSyncAt ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> : <Clock className="w-3.5 h-3.5 text-slate-400" />}
@@ -202,7 +264,7 @@ export const SeiCollectionPanel: React.FC<Props> = ({ organizations, selectedOrg
         </div>
 
         {canAdd && (
-          <div className="mt-4 grid grid-cols-1 md:grid-cols-[1.2fr_1.2fr_1fr_auto] gap-2 items-end">
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-[1.3fr_1.3fr_1fr] gap-2 items-end">
             <label className="text-xs">
               <span className="font-semibold text-slate-700">Número do processo SEI</span>
               <input value={form.processNumber} onChange={e => setForm({ ...form, processNumber: e.target.value })} placeholder="0000000-00.0000.4.01.0000" className="mt-1 w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 font-mono" />
@@ -212,8 +274,29 @@ export const SeiCollectionPanel: React.FC<Props> = ({ organizations, selectedOrg
               <input value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="Contrato de energia — sede" className="mt-1 w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5" />
             </label>
             <label className="text-xs">
-              <span className="font-semibold text-slate-700">Tipos de documento</span>
-              <input value={form.documentTypes} onChange={e => setForm({ ...form, documentTypes: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5" />
+              <span className="font-semibold text-slate-700">Categoria</span>
+              <select
+                value={form.kind}
+                onChange={e => {
+                  const kind = e.target.value as SeiProcessKind;
+                  setForm({ ...form, kind, ...defaultsFor(kind) });
+                }}
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5"
+              >
+                {SEI_KINDS.map(k => (
+                  <option key={k.kind} value={k.kind}>
+                    {k.label}{hasReader(k.kind) ? '' : ' (só identifica)'}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="text-xs md:col-span-1">
+              <span className="font-semibold text-slate-700">Termos procurados no tipo ou nome do documento</span>
+              <input value={form.documentTypes} onChange={e => setForm({ ...form, documentTypes: e.target.value })} placeholder="Fatura, Nota Fiscal, Faturamento, Nota" className="mt-1 w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5" />
+            </label>
+            <label className="text-xs md:col-span-1">
+              <span className="font-semibold text-slate-700">Exclusões</span>
+              <input value={form.excludeTerms} onChange={e => setForm({ ...form, excludeTerms: e.target.value })} placeholder="Nota de Empenho, Nota Técnica" className="mt-1 w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5" />
             </label>
             <button onClick={addProcess} disabled={!form.processNumber.trim()} className="flex items-center justify-center gap-1 rounded-lg bg-slate-900 px-3 py-2 text-xs font-bold text-white disabled:opacity-40 cursor-pointer">
               <Plus className="w-3.5 h-3.5" /> Monitorar
@@ -240,7 +323,11 @@ export const SeiCollectionPanel: React.FC<Props> = ({ organizations, selectedOrg
               {docs.length === 0 && <tr><td colSpan={4} className="py-4 text-center text-slate-400">Nenhum documento lido ainda.</td></tr>}
               {docs.map(d => (
                 <tr key={d.id}>
-                  <td className="py-2 pr-3"><span className="font-mono">{d.seiDocumentNumber || d.seiDocumentId}</span> <span className="text-slate-500">· {d.documentType}</span><div className="text-[11px] text-slate-400">{fmt(d.syncedAt)}</div></td>
+                  <td className="py-2 pr-3">
+                    <span className="font-mono">{d.seiDocumentNumber || d.seiDocumentId}</span> <span className="text-slate-500">· {d.documentType}</span>
+                    {d.documentName && d.documentName !== d.documentType && <div className="text-[11px] text-slate-600">{d.documentName}</div>}
+                    <div className="text-[11px] text-slate-400">{fmt(d.syncedAt)}</div>
+                  </td>
                   <td className="py-2 pr-3">{orgAcr(d.organizationId)}</td>
                   <td className="py-2 pr-3"><span className={`rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${STATUS_STYLE[d.status]}`}>{d.status}</span></td>
                   <td className="py-2 text-slate-600">{d.message}</td>
@@ -262,7 +349,10 @@ export const SeiCollectionPanel: React.FC<Props> = ({ organizations, selectedOrg
                 <span className="font-semibold">{fmt(r.startedAt)}</span>
                 <span className="text-slate-500">{r.trigger === 'MANUAL' ? `manual (${r.triggeredBy})` : 'agendada'} · {r.clientMode}</span>
                 <span className={`rounded-md px-1.5 py-0.5 font-bold ${r.status === 'OK' ? 'bg-emerald-50 text-emerald-800' : r.status === 'EM_ANDAMENTO' ? 'bg-sky-50 text-sky-800' : 'bg-amber-50 text-amber-800'}`}>{r.status}</span>
-                <span className="text-slate-600">{r.launched} lançado(s) · {r.pending} pendente(s) · {r.ignored} ignorado(s) · {r.errors} erro(s)</span>
+                <span className="text-slate-600">
+                  {r.launched} lançado(s) · {r.pending} pendente(s) · {r.ignored} ignorado(s)
+                  {r.identified ? ` · ${r.identified} identificado(s)` : ''} · {r.errors} erro(s)
+                </span>
               </button>
               {openRun === r.id && (
                 <pre className="border-t border-slate-100 bg-slate-50 p-2.5 text-[11px] whitespace-pre-wrap font-mono text-slate-700">{r.log.join('\n')}</pre>
