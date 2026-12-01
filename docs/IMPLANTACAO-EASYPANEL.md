@@ -88,6 +88,13 @@ O compose já traz estes padrões:
 
 > Nunca use `AUTH_MODE=dev` nem `AUTH_ALLOW_DEV_IN_PRODUCTION` no servidor.
 
+**PDFs acessíveis:** a imagem já inclui o Chromium e as fontes Noto/DejaVu (cerca de 200 MB a mais).
+Os relatórios (relatório anual e inventário de GEE) são montados em HTML semântico e convertidos em
+PDF marcado (títulos, tabelas, texto alternativo dos gráficos e idioma), legível por leitores de tela,
+pela rota `POST /api/pdf`. O HTML é saneado e o Chromium roda sem rede. Variáveis opcionais:
+`CHROMIUM_PATH` (padrão `/usr/bin/chromium-browser`) e `PDF_TIMEOUT_S` (padrão 90). Se o Chromium
+falhar, o navegador baixa o PDF comum (jsPDF) e avisa o usuário.
+
 ## 4. Domínio (aba Domains)
 
 Aponte o domínio (ex.: `ipls.<secao>.trf1.gov.br`) para o serviço **`ipls-app`**, porta **3000**, com HTTPS.

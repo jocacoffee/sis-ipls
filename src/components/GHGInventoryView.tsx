@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Sparkles, Sun, Leaf, Car, Zap, Plane, Info, AlertTriangle, Loader2, TreeDeciduous, FileDown } from 'lucide-react';
-import { generateGHGInventoryPdf } from '../services/ghgPdf';
+import { downloadGhgInventoryPdf } from '../services/accessibleReport';
 import { reportOrgLabels } from '../services/annualReportSections';
 import { TravelEmissionsCharts, TravelYearStats } from './TravelEmissionsCharts';
 import { IndicatorMeasurement, Organization } from '../types';
@@ -131,11 +131,13 @@ export const GHGInventoryView: React.FC<GHGInventoryViewProps> = ({
           {inv && (
             <button
               onClick={() =>
-                generateGHGInventoryPdf({
+                downloadGhgInventoryPdf({
                   data: { orgId: organizationId, series, travel: travelStats },
                   year: selectedYear,
                   labels: reportOrgLabels(organization, organizationName),
                   organizationName: organization ? `${organization.acronym} — ${organization.name}` : organizationName
+                }).then(r => {
+                  if (!r.accessible) alert(`O servidor não gerou o PDF acessível (${r.fallbackReason}). Foi baixado o PDF comum.`);
                 })
               }
               className="flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 text-xs font-semibold shadow-xs"

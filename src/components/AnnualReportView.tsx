@@ -56,7 +56,7 @@ import { BrasaoDaRepublica } from './BrasaoDaRepublica';
 import { generateIndicatorNarrativeAnalysis } from '../services/indicatorAnalysisText';
 import { buildAnnualReportSections, reportOrgLabels } from '../services/annualReportSections';
 import { fetchGHGInventory, GHGInventoryData } from '../services/ghgReport';
-import { generateGHGInventoryPdf } from '../services/ghgPdf';
+import { downloadAnnualReportPdf, downloadGhgInventoryPdf } from '../services/accessibleReport';
 import { getPlsCycleForYear } from '../utils/yearUtils';
 
 interface AnnualReportViewProps {
@@ -168,11 +168,11 @@ export const AnnualReportView: React.FC<AnnualReportViewProps> = ({
     setSections(prev => prev.map(s => s.id === id ? { ...s, content: newText } : s));
   };
 
-  const handleDownloadCompletePdf = () => {
+  const handleDownloadCompletePdf = async () => {
     setIsGeneratingPdf(true);
-    setPdfStatusMessage('Gerando PDF oficial completo com todos os 21 temas, metas e gráficos...');
+    setPdfStatusMessage('Gerando o PDF acessível com os temas, metas e gráficos...');
     try {
-      generateProgrammaticPdf({
+      const r = await downloadAnnualReportPdf({
         organizationName,
         orgLabels,
         year: selectedYear,
@@ -182,6 +182,7 @@ export const AnnualReportView: React.FC<AnnualReportViewProps> = ({
         performances,
         themes: reportThemes
       });
+      if (!r.accessible) alert(`O servidor não gerou o PDF acessível (${r.fallbackReason}). Foi baixado o PDF comum.`);
       setPdfSuccess(true);
       setTimeout(() => setPdfSuccess(false), 4000);
     } catch (err: any) {
@@ -200,11 +201,9 @@ export const AnnualReportView: React.FC<AnnualReportViewProps> = ({
       setPdfStatusMessage(`Sem inventário de GEE calculado para ${selectedYear}.`);
       return;
     }
-    try {
-      generateGHGInventoryPdf({ data: ghgData, year: selectedYear, labels: orgLabels, organizationName });
-    } catch (e) {
-      setPdfStatusMessage(e instanceof Error ? e.message : 'Falha ao gerar o PDF do inventário.');
-    }
+    downloadGhgInventoryPdf({ data: ghgData, year: selectedYear, labels: orgLabels, organizationName })
+      .then(r => !r.accessible && setPdfStatusMessage(`PDF acessível indisponível (${r.fallbackReason}); baixado o PDF comum.`))
+      .catch(e => setPdfStatusMessage(e instanceof Error ? e.message : 'Falha ao gerar o PDF do inventário.'));
   };
 
   const handleDownloadVisualPdf = async () => {
@@ -417,10 +416,10 @@ export const AnnualReportView: React.FC<AnnualReportViewProps> = ({
                   <FileDown className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
                   <div>
                     <div className="font-bold text-slate-900 flex items-center gap-1.5">
-                      <span>PDF Oficial Completo</span>
+                      <span>PDF Oficial Completo (acessível)</span>
                       <span className="px-1.5 py-0.2 bg-emerald-100 text-emerald-800 text-[9px] rounded font-bold">Recomendado</span>
                     </div>
-                    <div className="text-[11px] text-slate-500">21 temas, todas as metas e gráficos quinquenais</div>
+                    <div className="text-[11px] text-slate-500">Temas, metas e gráficos; PDF marcado, legível por leitores de tela</div>
                   </div>
                 </button>
 
@@ -431,7 +430,7 @@ export const AnnualReportView: React.FC<AnnualReportViewProps> = ({
                   <FileDown className="w-4 h-4 text-emerald-700 mt-0.5 shrink-0" />
                   <div>
                     <div className="font-bold text-slate-900">Inventário de GEE (PDF)</div>
-                    <div className="text-[11px] text-slate-500">Só o inventário de emissões do exercício, para envio ao CNJ</div>
+                    <div className="text-[11px] text-slate-500">Só o inventário de emissões do exercício, para envio ao CNJ (acessível)</div>
                   </div>
                 </button>
 
@@ -442,7 +441,7 @@ export const AnnualReportView: React.FC<AnnualReportViewProps> = ({
                   <FileText className="w-4 h-4 text-teal-600 mt-0.5 shrink-0" />
                   <div>
                     <div className="font-bold text-slate-900">PDF Visual (Captura de Tela)</div>
-                    <div className="text-[11px] text-slate-500">Captura exata da página A4 renderizada</div>
+                    <div className="text-[11px] text-slate-500">Imagem da página: não é lida por leitores de tela</div>
                   </div>
                 </button>
 

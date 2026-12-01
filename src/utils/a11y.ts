@@ -23,7 +23,7 @@ export function chartSummary(
     const body = pts.length ? pts.join('; ') : 'sem dados';
     return s.label ? `${s.label}: ${body}` : body;
   });
-  return `${kind}: ${title}${opts.unit ? ` (${opts.unit})` : ''}. ${parts.join('. ')}.${opts.extra ? ` ${opts.extra}` : ''}`;
+  return `${kind}: ${title}${opts.unit && !title.includes(opts.unit) ? ` (${opts.unit})` : ''}. ${parts.join('. ')}.${opts.extra ? ` ${opts.extra}` : ''}`;
 }
 
 /** Aciona com Enter ou Espaço um elemento que não é botão nativo (role="button"). */

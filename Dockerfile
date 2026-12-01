@@ -35,8 +35,9 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 
-# Install wget for healthcheck
-RUN apk add --no-cache wget
+# wget para o healthcheck; Chromium e fontes para gerar os PDFs acessíveis (marcados) dos relatórios
+RUN apk add --no-cache wget chromium font-noto ttf-dejavu
+ENV CHROMIUM_PATH=/usr/bin/chromium-browser
 
 # Create non-root user and persistent data directories
 RUN addgroup --system --gid 1001 nodejs && \

@@ -3,6 +3,7 @@ import { createServer as createViteServer } from 'vite';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createApiRouter } from './src/server/api';
+import { createPdfRouter } from './src/server/pdfRender';
 import { storage } from './src/server/storage';
 import { authMiddleware, createAuthRouter } from './src/server/auth';
 import { createMcpRouter } from './src/server/agent/mcpServer';
@@ -78,6 +79,8 @@ async function startServer() {
   app.use('/api', createApiRouter());
   // Coleta automática do SEI (Fase 3): processos monitorados, execuções e agendamento diário
   app.use('/api', createSeiRouter());
+  // PDF acessível (marcado) dos relatórios, gerado pelo Chromium a partir de HTML semântico
+  app.use('/api', createPdfRouter());
   startSeiScheduler();
   startTravelBIScheduler();
 
