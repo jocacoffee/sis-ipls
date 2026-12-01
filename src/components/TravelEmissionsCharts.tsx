@@ -35,7 +35,7 @@ const Title: React.FC<{ icon: React.ReactNode; children: React.ReactNode; note?:
 /** Barras horizontais ordenadas (uma série: sem legenda; o título nomeia a medida). */
 const HBars: React.FC<{ items: { label: string; value: number; hint: string }[]; format: (v: number) => string }> = ({ items, format }) => {
   const max = Math.max(...items.map(i => i.value), 0) || 1;
-  if (!items.length) return <div className="text-xs text-slate-400">Sem dados.</div>;
+  if (!items.length) return <div className="text-xs text-slate-500 dark:text-slate-400">Sem dados.</div>;
   return (
     <ul className="space-y-1.5" role="list">
       {items.map(i => (
@@ -176,7 +176,7 @@ export const TravelEmissionsCharts: React.FC<{ stats: TravelYearStats; year: num
         </div>
         <div className={card}>
           <Title icon={<Route className="w-4 h-4 text-emerald-600" />} note="Participação no número de trechos (até 500 km, até 3.700 km, acima)">Faixa de distância</Title>
-          {categories.length ? <Donut parts={categories} /> : <div className="text-xs text-slate-400">Sem dados.</div>}
+          {categories.length ? <Donut parts={categories} /> : <div className="text-xs text-slate-500 dark:text-slate-400">Sem dados.</div>}
         </div>
         <div className={card}>
           <Title icon={<Plane className="w-4 h-4 text-emerald-600" />} note="Trajetos de maior emissão (tCO₂e)">Emissão por trajeto</Title>

@@ -26,7 +26,7 @@ export const MonthlyMiniBars: React.FC<Props> = ({ values, unit, year, colorClas
 
   return (
     <div className="pt-1.5">
-      <div className="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+      <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 mb-1">
         <span>Meses lançados em {year}</span>
         <span className="font-mono font-semibold text-slate-500">{filled}/12</span>
       </div>

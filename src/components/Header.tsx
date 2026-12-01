@@ -162,13 +162,13 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="font-semibold text-slate-900 dark:text-slate-100">
               {currentOrg.acronym}
             </span>
-            <span className="text-slate-400 hidden xl:inline">· Ciclo 2021-2026</span>
-            <ChevronDown className="h-3 w-3 text-slate-400" />
+            <span className="text-slate-500 dark:text-slate-400 hidden xl:inline">· Ciclo 2021-2026</span>
+            <ChevronDown className="h-3 w-3 text-slate-500 dark:text-slate-400" />
           </button>
 
           {showOrgDropdown && (
             <div className="absolute right-0 mt-1 w-64 rounded-xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-800 dark:bg-slate-900 z-50">
-              <div className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Selecione a Unidade
               </div>
               <div className="space-y-1 mt-1 max-h-80 overflow-y-auto">
@@ -186,7 +186,7 @@ export const Header: React.FC<HeaderProps> = ({
                     }`}
                   >
                     <span>{org.name}</span>
-                    <span className="font-mono text-[10px] text-slate-400">{org.uf}</span>
+                    <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400">{org.uf}</span>
                   </button>
                 ))}
               </div>
@@ -230,7 +230,7 @@ export const Header: React.FC<HeaderProps> = ({
                 </div>
                 <button
                   onClick={() => setShowNotifications(false)}
-                  className="rounded p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+                  className="rounded p-1 text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -255,7 +255,7 @@ export const Header: React.FC<HeaderProps> = ({
                         {alert.message}
                       </p>
                       <div className="mt-2 flex items-center justify-between">
-                        <span className="text-[10px] text-slate-400 font-mono">
+                        <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
                           Mês {alert.month}
                         </span>
                         <button
@@ -307,12 +307,12 @@ export const Header: React.FC<HeaderProps> = ({
                 {currentRole === 'GESTOR_PLS' ? 'Gestor do PLS' : currentRole}
               </div>
             </div>
-            <ChevronDown className="h-3 w-3 text-slate-400 hidden sm:block" />
+            <ChevronDown className="h-3 w-3 text-slate-500 dark:text-slate-400 hidden sm:block" />
           </button>
 
           {showRoleDropdown && (
             <div className="absolute right-0 mt-1 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-800 dark:bg-slate-900 z-50">
-              <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Alternar Papel (RBAC)
               </div>
               <div className="space-y-1 mt-1">

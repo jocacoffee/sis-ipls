@@ -118,7 +118,7 @@ export const ReplicateGeneralVariablesModal: React.FC<ReplicateGeneralVariablesM
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
       <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-8">
         {/* Header */}
         <div className="px-6 py-4 bg-gradient-to-r from-emerald-800 to-teal-800 text-white flex items-center justify-between">
@@ -160,7 +160,7 @@ export const ReplicateGeneralVariablesModal: React.FC<ReplicateGeneralVariablesM
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-slate-700">Copiar dados a partir de:</span>
-              <select
+              <select aria-label="Copiar dados a partir de"
                 value={sourceYear}
                 onChange={(e) => setSourceYear(Number(e.target.value))}
                 className="bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-900 px-3 py-1.5 focus:ring-2 focus:ring-emerald-500 outline-none"
@@ -184,7 +184,7 @@ export const ReplicateGeneralVariablesModal: React.FC<ReplicateGeneralVariablesM
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs font-bold text-slate-600 px-1">
               <span>Variáveis do Tema 1 (Valores Editáveis)</span>
-              <span className="text-[11px] text-slate-400 font-normal">Ajuste os valores antes de salvar caso haja alterações</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">Ajuste os valores antes de salvar caso haja alterações</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -197,6 +197,7 @@ export const ReplicateGeneralVariablesModal: React.FC<ReplicateGeneralVariablesM
                   </div>
                   <div className="flex items-center gap-2">
                     <input
+                      aria-label={`Valor de ${ind.code} ${ind.name}`}
                       type="number"
                       min="0"
                       step="any"

@@ -65,7 +65,7 @@ export const IplsBrandDark: React.FC = () => (
     </div>
     <div className="min-w-0 border-l border-slate-700 pl-2.5">
       <div className="text-[10px] leading-tight font-semibold text-slate-200">Sistema Inteligente de Gestão</div>
-      <div className="text-[9.5px] leading-tight text-slate-400">do Plano de Logística Sustentável</div>
+      <div className="text-[9.5px] leading-tight text-slate-500 dark:text-slate-400">do Plano de Logística Sustentável</div>
     </div>
   </div>
 );

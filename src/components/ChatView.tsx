@@ -148,6 +148,21 @@ export const ChatView: React.FC<ChatViewProps> = ({
   };
 
   const [messages, setMessages] = useState<ChatMessage[]>(() => [buildWelcome()]);
+  // Leitores de tela: anuncia cada resposta nova do assistente (texto sem marcação), uma vez
+  const [srAnnounce, setSrAnnounce] = useState('');
+  const announcedId = useRef<string | null>(null);
+  useEffect(() => {
+    const last = messages[messages.length - 1];
+    if (!last || last.sender === 'user' || last.id === 'welcome' || announcedId.current === last.id) return;
+    announcedId.current = last.id;
+    const plain = last.text
+      .replace(/```[\s\S]*?```/g, ' (trecho de código) ')
+      .replace(/\\[()[\]]/g, ' ')
+      .replace(/[#>*_`|]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    setSrAnnounce(`Resposta do assistente: ${plain}`);
+  }, [messages]);
 
   // Ao trocar de órgão: refaz a saudação se a conversa ainda não começou; senão, registra a troca
   const lastOrgRef = useRef(organizationId);
@@ -405,6 +420,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
 
   return (
     <div className="flex flex-col h-[calc(100vh-8.5rem)] rounded-2xl border border-slate-200/80 bg-white shadow-xs overflow-hidden transition-colors dark:border-slate-800/80 dark:bg-slate-900">
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{srAnnounce}</div>
       {/* Header com Seletor de IA (Gemini RAG vs IA Local SJRR) */}
       <div className="p-4 sm:px-6 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -505,7 +521,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
           )}
         </div>
 
-        <span className="font-mono text-[10px] text-slate-400 hidden md:inline">
+        <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400 hidden md:inline">
           {organizationName} · {selectedYear}
         </span>
       </div>
@@ -560,7 +576,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 {/* Evidence & Sources */}
                 {msg.sources && msg.sources.length > 0 && (
                   <div className="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 space-y-2">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                    <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                       Evidências e Fontes Utilizadas:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -596,7 +612,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 {/* Suggested Questions */}
                 {msg.suggestedQuestions && msg.suggestedQuestions.length > 0 && (
                   <div className="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-700/60">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2">
+                    <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-2">
                       Perguntas Recomendadas:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -615,7 +631,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
               </div>
 
               {/* Timestamp & Copy */}
-              <div className="mt-1 flex items-center gap-2 px-2 text-[10px] text-slate-400">
+              <div className="mt-1 flex items-center gap-2 px-2 text-[10px] text-slate-500 dark:text-slate-400">
                 <span>{new Date(msg.timestamp).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
                 {isUser && (
                   <button
@@ -652,7 +668,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
         })}
 
         {isLoading && draft && (
-          <div data-msg-id={draft.id} className="flex flex-col items-start max-w-3xl mr-auto" aria-live="polite" aria-busy="true">
+          <div data-msg-id={draft.id} className="flex flex-col items-start max-w-3xl mr-auto" aria-busy="true">
             <div className="p-4 sm:p-5 rounded-3xl font-chat text-[13.5px] leading-[1.6] antialiased bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 text-slate-900 dark:text-slate-100 rounded-bl-xs shadow-xs">
               <div className="flex items-center gap-2 mb-2 pb-2 border-b border-slate-200/60 dark:border-slate-700/60 text-[10px] font-semibold text-emerald-800 dark:text-emerald-300">
                 <Sparkles className="w-3 h-3 text-emerald-600 animate-pulse" />
@@ -683,7 +699,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
           }}
           className="flex items-center gap-2"
         >
-          <input
+          <input aria-label="Pergunta para o assistente de IA"
             ref={inputRef}
             type="text"
             value={inputQuery}
@@ -705,7 +721,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
 
       {/* Modal de Configuração de IA Local para as Dependências da SJRR */}
       {showConfigModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 animate-in fade-in">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 animate-in fade-in">
           <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
               <div className="flex items-center gap-3">
@@ -736,14 +752,14 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Endpoint da IA Local (Compatível com OpenAI / Ollama / vLLM):
                 </label>
-                <input
+                <input aria-label="Endpoint da IA Local (Compatível com OpenAI / Ollama / vLLM)"
                   type="text"
                   value={localConfig.endpoint}
                   onChange={e => setLocalConfig(prev => ({ ...prev, endpoint: e.target.value }))}
                   placeholder="http://localhost:11434/v1 ou http://10.x.x.x:11434/v1"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-mono text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"
                 />
-                <span className="text-[10px] text-slate-400 mt-1 block">
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 block">
                   Exemplos: <code>http://localhost:11434/v1</code> (Ollama padrão), <code>http://192.168.1.50:11434/v1</code> ou endereço do servidor de IA da SJRR.
                 </span>
               </div>
@@ -754,7 +770,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                   <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Nome do Modelo:
                   </label>
-                  <input
+                  <input aria-label="Nome do Modelo"
                     type="text"
                     value={localConfig.model}
                     onChange={e => setLocalConfig(prev => ({ ...prev, model: e.target.value }))}
@@ -767,7 +783,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                   <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Temperatura (0.0 a 1.0):
                   </label>
-                  <input
+                  <input aria-label="Temperatura (0.0 a 1.0)"
                     type="number"
                     step="0.05"
                     min="0"
@@ -784,7 +800,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Chave / Token de Acesso (Opcional):
                 </label>
-                <input
+                <input aria-label="Chave / Token de Acesso (Opcional)"
                   type="password"
                   value={localConfig.apiKey || ''}
                   onChange={e => setLocalConfig(prev => ({ ...prev, apiKey: e.target.value }))}

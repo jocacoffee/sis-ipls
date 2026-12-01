@@ -108,7 +108,7 @@ export const YearComparisonView: React.FC<YearComparisonViewProps> = ({
           {/* Years Selector */}
           <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-medium">
             <span className="text-slate-500 pl-2">Exercício:</span>
-            <select
+            <select aria-label="Exercício comparado"
               value={targetYear}
               onChange={e => setTargetYear(Number(e.target.value))}
               className="bg-white px-2.5 py-1 rounded-md text-xs font-bold text-slate-800 border border-slate-200 focus:outline-none"
@@ -119,8 +119,8 @@ export const YearComparisonView: React.FC<YearComparisonViewProps> = ({
                 </option>
               ))}
             </select>
-            <span className="text-slate-400">vs</span>
-            <select
+            <span className="text-slate-500 dark:text-slate-400">vs</span>
+            <select aria-label="Ano-base da comparação"
               value={baseYear}
               onChange={e => setBaseYear(Number(e.target.value))}
               className="bg-white px-2.5 py-1 rounded-md text-xs font-bold text-slate-800 border border-slate-200 focus:outline-none"
@@ -150,8 +150,8 @@ export const YearComparisonView: React.FC<YearComparisonViewProps> = ({
       {/* Filter Bar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200">
         <div className="relative w-full sm:w-72">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-3 text-slate-400" />
-          <input
+          <Search className="w-3.5 h-3.5 absolute left-3 top-3 text-slate-500 dark:text-slate-400" />
+          <input aria-label="Buscar indicador por código ou nome"
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
@@ -161,8 +161,8 @@ export const YearComparisonView: React.FC<YearComparisonViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          <Filter className="w-3.5 h-3.5 text-slate-400" />
-          <select
+          <Filter className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+          <select aria-label="Filtrar por tema"
             value={selectedTheme}
             onChange={e => setSelectedTheme(e.target.value)}
             className="text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 font-medium"
@@ -190,12 +190,12 @@ export const YearComparisonView: React.FC<YearComparisonViewProps> = ({
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
               <tr>
-                <th className="py-3 px-4">Indicador</th>
-                <th className="py-3 px-3">Unidade</th>
-                <th className="py-3 px-3 text-right">Acumulado {baseYear}</th>
-                <th className="py-3 px-3 text-right">Acumulado {targetYear}</th>
-                <th className="py-3 px-3 text-right">Variação Absoluta</th>
-                <th className="py-3 px-4 text-center">Variação (%)</th>
+                <th scope="col" className="py-3 px-4">Indicador</th>
+                <th scope="col" className="py-3 px-3">Unidade</th>
+                <th scope="col" className="py-3 px-3 text-right">Acumulado {baseYear}</th>
+                <th scope="col" className="py-3 px-3 text-right">Acumulado {targetYear}</th>
+                <th scope="col" className="py-3 px-3 text-right">Variação Absoluta</th>
+                <th scope="col" className="py-3 px-4 text-center">Variação (%)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 font-mono text-[11px]">

@@ -222,13 +222,13 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
         <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>Total de Documentos</span>
-            <FileText className="w-3.5 h-3.5 text-slate-400" />
+            <FileText className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="font-mono text-2xl font-bold text-slate-900">{documents.length}</span>
             <span className="text-xs text-slate-500">arquivos</span>
           </div>
-          <p className="mt-1 text-[11px] text-slate-400">Repositório comprobatório SEI/OCR</p>
+          <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Repositório comprobatório SEI/OCR</p>
         </div>
 
         <div className="rounded-2xl border border-emerald-200/90 bg-white p-4 shadow-xs">
@@ -279,8 +279,8 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
         <div className="relative w-full sm:w-80">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-3 text-slate-400" />
-          <input
+          <Search className="w-3.5 h-3.5 absolute left-3 top-3 text-slate-500 dark:text-slate-400" />
+          <input aria-label="Buscar por fatura, fornecedor ou processo SEI"
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
@@ -290,7 +290,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          <select
+          <select aria-label="Filtrar por tipo de documento"
             value={filterType}
             onChange={e => setFilterType(e.target.value)}
             className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500"
@@ -302,7 +302,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
             <option value="NORMATIVO">Normativo</option>
           </select>
 
-          <select
+          <select aria-label="Filtrar por situação"
             value={filterStatus}
             onChange={e => setFilterStatus(e.target.value)}
             className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500"
@@ -371,28 +371,28 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                     <h3 className="font-bold text-slate-900 text-sm line-clamp-1">
                       {doc.title}
                     </h3>
-                    <p className="text-[11px] text-slate-400 font-mono truncate">{doc.fileName}</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">{doc.fileName}</p>
                   </div>
                 </div>
 
                 <div className="mt-3.5 space-y-1.5 text-xs text-slate-600 bg-slate-50/80 p-3 rounded-xl border border-slate-100">
                   {doc.supplier && (
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400">Fornecedor:</span>
+                      <span className="text-slate-500 dark:text-slate-400">Fornecedor:</span>
                       <span className="font-semibold text-slate-800 truncate max-w-[160px]">{doc.supplier}</span>
                     </div>
                   )}
 
                   {doc.competence && (
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400">Competência:</span>
+                      <span className="text-slate-500 dark:text-slate-400">Competência:</span>
                       <span className="font-semibold font-mono text-slate-800">{doc.competence}</span>
                     </div>
                   )}
 
                   {doc.consumption !== undefined && (
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400">Consumo:</span>
+                      <span className="text-slate-500 dark:text-slate-400">Consumo:</span>
                       <span className="font-bold font-mono text-emerald-700">
                         {doc.consumption.toLocaleString('pt-BR')} {doc.unit}
                       </span>
@@ -401,7 +401,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
 
                   {doc.amount !== undefined && (
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400">Valor Total:</span>
+                      <span className="text-slate-500 dark:text-slate-400">Valor Total:</span>
                       <span className="font-bold font-mono text-slate-900">
                         R$ {doc.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                       </span>
@@ -410,7 +410,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
 
                   {doc.processNumber && (
                     <div className="flex items-center justify-between pt-1 border-t border-slate-200/60">
-                      <span className="text-slate-400">Processo SEI:</span>
+                      <span className="text-slate-500 dark:text-slate-400">Processo SEI:</span>
                       <span className="font-mono text-[10px] text-slate-600 truncate max-w-[140px]">{doc.processNumber}</span>
                     </div>
                   )}
@@ -419,7 +419,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
 
               <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
                 <div className="flex items-center gap-1.5 text-[11px]">
-                  <span className="text-slate-400">Confiança:</span>
+                  <span className="text-slate-500 dark:text-slate-400">Confiança:</span>
                   <span
                     className={`font-mono font-bold ${
                       isLowConfidence ? 'text-amber-600' : 'text-emerald-700'
@@ -436,7 +436,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                       disabled={deletingId === doc.id}
                       title="Excluir esta fatura (ainda não lançada)"
                       aria-label={`Excluir ${doc.fileName}`}
-                      className="flex items-center justify-center p-1.5 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-200 text-slate-400 hover:text-rose-600 disabled:opacity-50 shadow-2xs"
+                      className="flex items-center justify-center p-1.5 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-200 text-slate-500 dark:text-slate-400 hover:text-rose-600 disabled:opacity-50 shadow-2xs"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -467,7 +467,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
 
       {/* Envio da fatura de energia (PDF) */}
       {isUploading && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md p-6 animate-in fade-in duration-150">
             <h3 className="text-base font-bold text-slate-900 mb-1">Fatura de energia elétrica</h3>
             <p className="text-xs text-slate-500 mb-4">
@@ -490,7 +490,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
 
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">Processo SEI (opcional)</label>
-                <input
+                <input aria-label="Processo SEI (opcional)"
                   type="text"
                   value={uploadProcess}
                   onChange={e => setUploadProcess(e.target.value)}
@@ -523,7 +523,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                       <div className="absolute inset-0 bg-[linear-gradient(110deg,transparent_25%,rgba(255,255,255,0.45)_50%,transparent_75%)] bg-[length:200%_100%] animate-[ipls-shimmer_1.4s_linear_infinite]" />
                     </div>
                   </div>
-                  <p className="text-[10px] text-slate-400">
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400">
                     Progresso estimado. Não feche esta janela; a fatura escaneada pode levar 1 a 2 minutos.
                   </p>
                   <style>{`@keyframes ipls-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }`}</style>
@@ -558,7 +558,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
 
             {/* Document Inspector Modal */}
       {selectedDoc && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 animate-in fade-in duration-150">
             <div className="flex items-start justify-between border-b border-slate-200 pb-3 mb-4">
               <div>
@@ -566,12 +566,12 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                   {selectedDoc.fileType} · {selectedDoc.status}
                 </span>
                 <h3 className="text-base font-bold text-slate-900 mt-1">{selectedDoc.title}</h3>
-                <p className="text-xs text-slate-400 font-mono">{selectedDoc.fileName}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">{selectedDoc.fileName}</p>
               </div>
 
               <button
                 onClick={() => setSelectedDoc(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600"
+                className="p-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-600"
               >
                 ✕
               </button>
@@ -621,17 +621,17 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
               {selectedDoc.consumptionHistory && selectedDoc.consumptionHistory.length > 0 && (
                 <div className="p-3 rounded-2xl bg-white border border-slate-200">
                   <div className="font-bold text-slate-700">Histórico de medição da fatura × lançado no iPLS (CEE)</div>
-                  <p className="text-[10px] text-slate-400 mb-2">
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400 mb-2">
                     O iPLS soma todas as unidades consumidoras do órgão; diferença só indica erro se esta for a única UC.
                   </p>
                   <div className="overflow-x-auto">
                     <table className="w-full text-[11px] font-mono">
                       <thead>
                         <tr className="text-slate-500 border-b border-slate-200">
-                          <th className="text-left py-1 pr-2 font-semibold">Mês</th>
-                          <th className="text-right py-1 px-2 font-semibold">Fatura (kWh)</th>
-                          <th className="text-right py-1 px-2 font-semibold">iPLS (kWh)</th>
-                          <th className="text-right py-1 pl-2 font-semibold">Dif.</th>
+                          <th scope="col" className="text-left py-1 pr-2 font-semibold">Mês</th>
+                          <th scope="col" className="text-right py-1 px-2 font-semibold">Fatura (kWh)</th>
+                          <th scope="col" className="text-right py-1 px-2 font-semibold">iPLS (kWh)</th>
+                          <th scope="col" className="text-right py-1 pl-2 font-semibold">Dif.</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -642,10 +642,10 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                             <tr key={h.competence} className="border-b border-slate-100">
                               <td className="py-1 pr-2">{m}/{y}</td>
                               <td className="py-1 px-2 text-right">{h.invoiceKwh.toLocaleString('pt-BR')}</td>
-                              <td className={`py-1 px-2 text-right ${h.iplsKwh === null ? 'text-slate-400' : ''}`}>
+                              <td className={`py-1 px-2 text-right ${h.iplsKwh === null ? 'text-slate-500 dark:text-slate-400' : ''}`}>
                                 {h.iplsKwh === null ? 'sem lançamento' : h.iplsKwh.toLocaleString('pt-BR')}
                               </td>
-                              <td className={`py-1 pl-2 text-right ${off ? 'text-amber-600 font-bold' : 'text-slate-400'}`}>
+                              <td className={`py-1 pl-2 text-right ${off ? 'text-amber-600 font-bold' : 'text-slate-500 dark:text-slate-400'}`}>
                                 {h.diffPct === null ? '—' : `${h.diffPct > 0 ? '+' : ''}${h.diffPct.toLocaleString('pt-BR')}%`}
                               </td>
                             </tr>
@@ -681,12 +681,12 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                   </label>
                   <label className="block">
                     <span className="font-semibold text-slate-700">Consumo (kWh)</span>
-                    <input value={editKwh} onChange={e => setEditKwh(e.target.value)} inputMode="decimal"
+                    <input aria-label="Consumo (kWh)" value={editKwh} onChange={e => setEditKwh(e.target.value)} inputMode="decimal"
                       className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2 font-mono" />
                   </label>
                   <label className="block">
                     <span className="font-semibold text-slate-700">Valor total (R$)</span>
-                    <input value={editAmount} onChange={e => setEditAmount(e.target.value)} inputMode="decimal"
+                    <input aria-label="Valor total (R$)" value={editAmount} onChange={e => setEditAmount(e.target.value)} inputMode="decimal"
                       className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2 font-mono" />
                   </label>
                   <p className="col-span-3 text-[11px] text-emerald-900">
@@ -702,9 +702,9 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                   <table className="w-full text-[11px]">
                     <thead>
                       <tr className="text-amber-800/80">
-                        <th className="text-left font-semibold py-0.5"></th>
-                        <th className="text-right font-semibold py-0.5 px-2">Lançado no iPLS</th>
-                        <th className="text-right font-semibold py-0.5 pl-2">Lido da fatura</th>
+                        <th scope="col" className="text-left font-semibold py-0.5"></th>
+                        <th scope="col" className="text-right font-semibold py-0.5 px-2">Lançado no iPLS</th>
+                        <th scope="col" className="text-right font-semibold py-0.5 pl-2">Lido da fatura</th>
                       </tr>
                     </thead>
                     <tbody className="font-mono">

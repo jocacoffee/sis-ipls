@@ -68,7 +68,7 @@ const components: Components = {
   tbody: ({ children }) => <tbody className="divide-y divide-slate-100 dark:divide-slate-800">{children}</tbody>,
   tr: ({ children }) => <tr className="even:bg-slate-50/60 dark:even:bg-slate-800/40">{children}</tr>,
   th: ({ children, style }) => (
-    <th style={style} className="whitespace-nowrap border-b border-slate-200 px-3 py-2 font-bold dark:border-slate-700">
+    <th scope="col" style={style} className="whitespace-nowrap border-b border-slate-200 px-3 py-2 font-bold dark:border-slate-700">
       {children}
     </th>
   ),

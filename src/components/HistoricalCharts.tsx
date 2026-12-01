@@ -19,6 +19,7 @@ import {
   FileSpreadsheet
 } from 'lucide-react';
 import { FiveYearIndicatorSeries, HistoricalYearData } from '../types';
+import { chartSummary, MONTHS_PT } from '../utils/a11y';
 
 interface HistoricalChartsProps {
   seriesList: FiveYearIndicatorSeries[];
@@ -404,7 +405,7 @@ export const HistoricalCharts: React.FC<HistoricalChartsProps> = ({
         {viewMode === 'trend' && (
           <div className="space-y-4 pt-2">
             <div className="h-64 w-full relative flex items-center justify-center p-4">
-              <svg className="w-full h-full overflow-visible" viewBox="0 0 500 200">
+              <svg className="w-full h-full overflow-visible" viewBox="0 0 500 200" role="img" aria-label={chartSummary('Gráfico de tendência anual', `${selectedSeries.code} ${selectedSeries.name}`, [{ labels: HISTORICAL_YEARS, values: HISTORICAL_YEARS.map(yr => selectedSeries.years[yr]?.total ?? null) }], { unit: selectedSeries.unit })}>
                 {/* Horizontal Grid lines */}
                 {[0, 50, 100, 150].map((y, i) => (
                   <line
@@ -504,13 +505,13 @@ export const HistoricalCharts: React.FC<HistoricalChartsProps> = ({
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
                 <tr>
-                  <th className="py-2.5 px-3">Exercício</th>
-                  <th className="py-2.5 px-3 text-right">Consolidado Total</th>
-                  <th className="py-2.5 px-3 text-right">Média Mensal</th>
-                  <th className="py-2.5 px-3 text-center">Competências</th>
-                  <th className="py-2.5 px-3 text-right">Meta Prevista</th>
-                  <th className="py-2.5 px-3 text-right">Desvio vs 2022</th>
-                  <th className="py-2.5 px-3 text-center">Auditoria</th>
+                  <th scope="col" className="py-2.5 px-3">Exercício</th>
+                  <th scope="col" className="py-2.5 px-3 text-right">Consolidado Total</th>
+                  <th scope="col" className="py-2.5 px-3 text-right">Média Mensal</th>
+                  <th scope="col" className="py-2.5 px-3 text-center">Competências</th>
+                  <th scope="col" className="py-2.5 px-3 text-right">Meta Prevista</th>
+                  <th scope="col" className="py-2.5 px-3 text-right">Desvio vs 2022</th>
+                  <th scope="col" className="py-2.5 px-3 text-center">Auditoria</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-mono text-[11px]">

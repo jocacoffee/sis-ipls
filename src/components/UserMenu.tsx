@@ -73,7 +73,7 @@ export const UserMenu: React.FC<UserMenuProps> = ({ authUser, canEdit, organizat
             {ROLE_LABEL[authUser.role]}{authUser.dev ? ' · Dev' : ''}
           </span>
         </span>
-        <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-3.5 h-3.5 text-slate-500 dark:text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && (
@@ -81,7 +81,7 @@ export const UserMenu: React.FC<UserMenuProps> = ({ authUser, canEdit, organizat
           role="menu"
           className="absolute right-0 mt-2 w-64 rounded-xl border border-slate-200 bg-white shadow-lg p-3 z-50 text-xs"
         >
-          <div className="flex items-center gap-1.5 text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+          <div className="flex items-center gap-1.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
             <UserCheck className="w-3.5 h-3.5 text-teal-500" />
             Acesso
           </div>

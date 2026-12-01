@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { chartSummary, MONTHS_PT } from '../utils/a11y';
 import {
   TrendingDown,
   TrendingUp,
@@ -203,7 +204,7 @@ export const IndicatorSexenniumBarCard: React.FC<IndicatorSexenniumBarCardProps>
                 className="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 font-mono text-[11px] font-bold"
                 title={`Card ${cardNumber} de ${totalCards}`}
               >
-                <GripVertical className="w-3 h-3 text-slate-400" />
+                <GripVertical className="w-3 h-3 text-slate-500 dark:text-slate-400" />
                 <span>#{cardNumber}</span>
               </div>
             )}
@@ -265,7 +266,7 @@ export const IndicatorSexenniumBarCard: React.FC<IndicatorSexenniumBarCardProps>
 
         {/* SVG 6-Bar Chart */}
         <div className="relative overflow-hidden bg-slate-50/50 rounded-xl p-1.5 border border-slate-100">
-          <svg viewBox={`0 0 ${svgWidth} ${height}`} className="w-full h-auto select-none" style={{ minHeight: height }}>
+          <svg viewBox={`0 0 ${svgWidth} ${height}`} className="w-full h-auto select-none" style={{ minHeight: height }} role="img" aria-label={chartSummary('Gráfico de barras por exercício', `${code ? code + ' ' : ''}${title}`, [{ labels: data.map(d => `${d.year}${d.isPartial ? ' (parcial)' : ''}`), values: data.map(d => d.value) }], { unit, extra: sexenniumTarget != null ? `Meta: ${sexenniumTarget.toLocaleString('pt-BR')}.` : undefined })}>
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor={colors.barGradientStart} stopOpacity="0.95" />

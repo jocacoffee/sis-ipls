@@ -94,7 +94,7 @@ export const EditIndicatorModal: React.FC<EditIndicatorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in duration-150">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in duration-150">
       <div className="bg-white rounded-3xl shadow-2xl border border-slate-200/90 w-full max-w-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]">
         {/* Modal Header */}
         <div className="p-5 border-b border-slate-100 bg-gradient-to-r from-slate-50 via-white to-slate-50 flex items-center justify-between gap-3">
@@ -155,7 +155,7 @@ export const EditIndicatorModal: React.FC<EditIndicatorModalProps> = ({
               <label className="block font-bold text-slate-700 mb-1">
                 Nome da Variável / Indicador *
               </label>
-              <input
+              <input aria-label="Nome da Variável / Indicador"
                 type="text"
                 required
                 value={name}
@@ -169,7 +169,7 @@ export const EditIndicatorModal: React.FC<EditIndicatorModalProps> = ({
               <label className="block font-bold text-slate-700 mb-1">
                 Sigla Oficial
               </label>
-              <input
+              <input aria-label="Sigla Oficial"
                 type="text"
                 value={acronym}
                 onChange={e => setAcronym(e.target.value)}
@@ -185,11 +185,11 @@ export const EditIndicatorModal: React.FC<EditIndicatorModalProps> = ({
               <label className="block font-bold text-slate-800">
                 Texto de Definição / Metodologia do Indicador *
               </label>
-              <span className="text-[10px] text-slate-400 font-mono">
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
                 {description.length} caracteres
               </span>
             </div>
-            <textarea
+            <textarea aria-label="Definição técnica do indicador"
               required
               rows={4}
               value={description}
@@ -292,7 +292,7 @@ export const EditIndicatorModal: React.FC<EditIndicatorModalProps> = ({
               <label className="block font-semibold text-slate-700 mb-1">
                 Unidade de Medida *
               </label>
-              <input
+              <input aria-label="Unidade de Medida"
                 type="text"
                 required
                 value={unit}
@@ -306,7 +306,7 @@ export const EditIndicatorModal: React.FC<EditIndicatorModalProps> = ({
               <label className="block font-semibold text-slate-700 mb-1">
                 Unidade Responsável no Órgão
               </label>
-              <input
+              <input aria-label="Unidade Responsável no Órgão"
                 type="text"
                 value={responsibleUnit}
                 onChange={e => setResponsibleUnit(e.target.value)}
@@ -321,7 +321,7 @@ export const EditIndicatorModal: React.FC<EditIndicatorModalProps> = ({
             <label className="block font-semibold text-slate-700 mb-1">
               Referência Normativa CNJ
             </label>
-            <input
+            <input aria-label="Referência Normativa CNJ"
               type="text"
               value={normativeReference}
               onChange={e => setNormativeReference(e.target.value)}
@@ -338,7 +338,7 @@ export const EditIndicatorModal: React.FC<EditIndicatorModalProps> = ({
                 <span>Fórmula de Cálculo Automático:</span>
                 <code className="text-emerald-700 font-mono text-xs">{indicator.formula}</code>
               </div>
-              <input
+              <input aria-label="Fórmula de Cálculo Automático"
                 type="text"
                 value={formulaDescription}
                 onChange={e => setFormulaDescription(e.target.value)}
@@ -352,16 +352,16 @@ export const EditIndicatorModal: React.FC<EditIndicatorModalProps> = ({
           <div className="pt-2 border-t border-slate-200">
             <label className="block font-semibold text-slate-700 mb-1 flex items-center justify-between">
               <span>Motivo da Alteração Metodológica (Auditoria)</span>
-              <span className="text-[10px] text-slate-400 font-normal">Opcional</span>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal">Opcional</span>
             </label>
-            <input
+            <input aria-label="Motivo da alteração"
               type="text"
               value={reason}
               onChange={e => setReason(e.target.value)}
               placeholder="Ex: Atualização metodológica e ajuste de periodicidade conforme Resolução CNJ nº 400/2021"
               className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
             />
-            <p className="text-[10px] text-slate-400 mt-1">
+            <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
               Ficará registrado no log de auditoria permanente da SJRR com data, horário e usuário responsável.
             </p>
           </div>

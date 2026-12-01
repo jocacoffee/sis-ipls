@@ -130,7 +130,7 @@ export const OrgContributionCard: React.FC<OrgContributionCardProps> = ({ year }
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="text-left text-slate-500 border-b border-slate-200 dark:border-slate-700">
-                        <th className="py-1.5">Unidade</th><th className="py-1.5 text-right">{indicator.unit}</th><th className="py-1.5 text-right">Participação</th>
+                        <th scope="col" className="py-1.5">Unidade</th><th scope="col" className="py-1.5 text-right">{indicator.unit}</th><th scope="col" className="py-1.5 text-right">Participação</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -166,11 +166,11 @@ export const OrgContributionCard: React.FC<OrgContributionCardProps> = ({ year }
                             <span className="block h-full rounded-r-[4px] bg-emerald-600 dark:bg-emerald-500" style={{ width: `${width}%` }} />
                           </span>
                           <span className="text-[11px] tabular-nums text-right text-slate-600 dark:text-slate-300">
-                            {r.total === null ? <span className="text-slate-400">sem dado</span> : (
+                            {r.total === null ? <span className="text-slate-500 dark:text-slate-400">sem dado</span> : (
                               <>
                                 <strong className="text-slate-900 dark:text-white">{fmtPct(share || 0)}</strong>
                                 {' · '}{fmt(r.total)}
-                                {partial && <span className="text-slate-400"> ({r.months}m)</span>}
+                                {partial && <span className="text-slate-500 dark:text-slate-400"> ({r.months}m)</span>}
                               </>
                             )}
                           </span>
@@ -199,7 +199,7 @@ export const OrgContributionCard: React.FC<OrgContributionCardProps> = ({ year }
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="text-left text-slate-500 border-b border-slate-200 dark:border-slate-700">
-                        <th className="py-1.5">Unidade</th><th className="py-1.5 text-right">IDS</th><th className="py-1.5 text-right">Indicadores com dado</th>
+                        <th scope="col" className="py-1.5">Unidade</th><th scope="col" className="py-1.5 text-right">IDS</th><th scope="col" className="py-1.5 text-right">Indicadores com dado</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -239,7 +239,7 @@ export const OrgContributionCard: React.FC<OrgContributionCardProps> = ({ year }
                             </span>
                             <span className="text-[11px] tabular-nums text-right text-slate-600 dark:text-slate-300">
                               {r.score === null ? <span className="text-slate-400">n.d.</span> : <strong className="text-slate-900 dark:text-white">{fmtPct(r.score)}</strong>}
-                              <span className="text-slate-400"> {r.available}/{r.total}</span>
+                              <span className="text-slate-500 dark:text-slate-400"> {r.available}/{r.total}</span>
                             </span>
                           </li>
                         );
@@ -250,7 +250,7 @@ export const OrgContributionCard: React.FC<OrgContributionCardProps> = ({ year }
                 <p className="mt-3 text-xs text-slate-600 dark:text-slate-300 flex flex-wrap items-center gap-1.5">
                   <span className="inline-block w-4 border-t-2 border-dashed border-slate-700 dark:border-slate-200" aria-hidden="true" />
                   IDS da 1ª Região: <strong>{ids.regional.score === null ? 'n.d.' : fmtPct(ids.regional.score)}</strong>
-                  <span className="text-slate-400">({ids.regional.available}/{ids.regional.total} indicadores)</span>
+                  <span className="text-slate-500 dark:text-slate-400">({ids.regional.available}/{ids.regional.total} indicadores)</span>
                 </p>
                 <p className="mt-1 text-[11px] text-slate-500">
                   O IDS é um índice (0–100) e não se soma: cada barra é o IDS da unidade calculado com os dados dela. O regional usa os

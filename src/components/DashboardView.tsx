@@ -1548,7 +1548,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="mt-3">
             <div className="text-2xl font-bold font-mono text-slate-900 tracking-tight">
               {Math.round(energy26).toLocaleString('pt-BR')}{' '}
-              <span className="text-xs font-normal text-slate-400">kWh</span>
+              <span className="text-xs font-normal text-slate-500 dark:text-slate-400">kWh</span>
             </div>
             <div className="text-[11px] text-slate-500 mt-1 flex items-center justify-between">
               <span>Média: <strong>{energy26 > 0 ? Math.round(energy26 / maxEvalMonth).toLocaleString('pt-BR') : '0'}</strong> kWh/mês</span>
@@ -1588,7 +1588,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="mt-3">
             <div className="text-2xl font-bold font-mono text-slate-900 tracking-tight">
               {Math.round(fuel26).toLocaleString('pt-BR')}{' '}
-              <span className="text-xs font-normal text-slate-400" title="Gasolina + etanol + diesel (CG + CE + CD)">litros (CG+CE+CD)</span>
+              <span className="text-xs font-normal text-slate-500 dark:text-slate-400" title="Gasolina + etanol + diesel (CG + CE + CD)">litros (CG+CE+CD)</span>
             </div>
             <div className="text-[11px] text-slate-500 mt-1 flex items-center justify-between">
               <span>Média: <strong>{fuel26 > 0 ? Math.round(fuel26 / maxEvalMonth).toLocaleString('pt-BR') : '0'}</strong> L/mês</span>
@@ -1628,7 +1628,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="mt-3">
             <div className="text-2xl font-bold font-mono text-slate-900 tracking-tight">
               {Math.round(km26).toLocaleString('pt-BR')}{' '}
-              <span className="text-xs font-normal text-slate-400">km</span>
+              <span className="text-xs font-normal text-slate-500 dark:text-slate-400">km</span>
             </div>
             <div className="text-[11px] text-slate-500 mt-1 flex items-center justify-between">
               <span>Média: <strong>{km26 > 0 ? Math.round(km26 / maxEvalMonth).toLocaleString('pt-BR') : '0'}</strong> km/mês</span>
@@ -1825,7 +1825,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           ) : (
             <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
-              <EyeOff className="w-10 h-10 text-slate-400 mx-auto mb-3" />
+              <EyeOff className="w-10 h-10 text-slate-500 dark:text-slate-400 mx-auto mb-3" />
               <h4 className="text-base font-bold text-slate-800">Nenhum gráfico está visível no painel</h4>
               <p className="text-xs text-slate-500 mt-1 mb-4 max-w-md mx-auto">
                 Você pode escolher quais gráficos e indicadores deseja visualizar no painel executivo.
@@ -1919,8 +1919,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col md:flex-row items-center justify-between gap-3">
               <div className="flex items-center gap-2 w-full md:w-auto">
                 <div className="relative w-full md:w-72">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                  <input
+                  <Search className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3 top-2.5" />
+                  <input aria-label="Filtrar por nome, código ou sigla"
                     type="text"
                     placeholder="Filtrar por nome, código ou sigla..."
                     value={searchQuery}
@@ -1957,13 +1957,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <table className="w-full text-xs text-left">
                 <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
                   <tr>
-                    <th className="py-3 px-4">Código</th>
-                    <th className="py-3 px-4">Indicador</th>
-                    <th className="py-3 px-4">Unidade</th>
-                    <th className="py-3 px-4 text-right">Meta {selectedYear}</th>
-                    <th className="py-3 px-4 text-right">Realizado</th>
-                    <th className="py-3 px-4 text-center">Status</th>
-                    <th className="py-3 px-4 text-right">Ação</th>
+                    <th scope="col" className="py-3 px-4">Código</th>
+                    <th scope="col" className="py-3 px-4">Indicador</th>
+                    <th scope="col" className="py-3 px-4">Unidade</th>
+                    <th scope="col" className="py-3 px-4 text-right">Meta {selectedYear}</th>
+                    <th scope="col" className="py-3 px-4 text-right">Realizado</th>
+                    <th scope="col" className="py-3 px-4 text-center">Status</th>
+                    <th scope="col" className="py-3 px-4 text-right">Ação</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium">
@@ -2026,7 +2026,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           MODAL DE PERSONALIZAÇÃO COMPLETA DOS CARDS E INDICADORES DO PAINEL
       ========================================================================= */}
       {isReorderModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-3xl w-full overflow-hidden flex flex-col max-h-[90vh]">
             {/* Modal Header */}
             <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-slate-50 via-white to-slate-50">
@@ -2062,35 +2062,35 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   onClick={() => applyPreset('DEFAULT')}
                   className="p-2 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-left font-semibold text-slate-800 transition-colors bg-white cursor-pointer"
                 >
-                  <span className="block text-[9px] text-slate-400 font-normal">Padrão CNJ</span>
+                  <span className="block text-[9px] text-slate-500 dark:text-slate-400 font-normal">Padrão CNJ</span>
                   🎯 Institucional
                 </button>
                 <button
                   onClick={() => applyPreset('GOV_FIRST')}
                   className="p-2 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-left font-semibold text-slate-800 transition-colors bg-white cursor-pointer"
                 >
-                  <span className="block text-[9px] text-slate-400 font-normal">Eixo Governança</span>
+                  <span className="block text-[9px] text-slate-500 dark:text-slate-400 font-normal">Eixo Governança</span>
                   ⏱️ Relógio IDS & Metas
                 </button>
                 <button
                   onClick={() => applyPreset('ENERGY_FIRST')}
                   className="p-2 rounded-xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/50 text-left font-semibold text-slate-800 transition-colors bg-white cursor-pointer"
                 >
-                  <span className="block text-[9px] text-slate-400 font-normal">Eixo Utilidades</span>
+                  <span className="block text-[9px] text-slate-500 dark:text-slate-400 font-normal">Eixo Utilidades</span>
                   ⚡ Energia & Solar
                 </button>
                 <button
                   onClick={() => applyPreset('RESIDUOS_FIRST')}
                   className="p-2 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 text-left font-semibold text-slate-800 transition-colors bg-white cursor-pointer"
                 >
-                  <span className="block text-[9px] text-slate-400 font-normal">Desmaterialização</span>
+                  <span className="block text-[9px] text-slate-500 dark:text-slate-400 font-normal">Desmaterialização</span>
                   ♻️ Papel, Copos & Resíduos
                 </button>
                 <button
                   onClick={() => applyPreset('ALL_KEY')}
                   className="p-2 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 text-left font-semibold text-slate-800 transition-colors bg-white cursor-pointer"
                 >
-                  <span className="block text-[9px] text-slate-400 font-normal">Visão Ampla</span>
+                  <span className="block text-[9px] text-slate-500 dark:text-slate-400 font-normal">Visão Ampla</span>
                   📊 Todos os Principais
                 </button>
               </div>
@@ -2135,7 +2135,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">
                     Arraste ou use as setas para definir a ordem dos gráficos:
                   </span>
-                  <span className="text-[11px] text-slate-400 font-mono">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
                     {visibleCards.length} de {cardOrder.length} visíveis
                   </span>
                 </div>
@@ -2163,7 +2163,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
-                        <div className="text-slate-400 hover:text-slate-600 p-0.5" title="Arraste para mover">
+                        <div className="text-slate-500 dark:text-slate-400 hover:text-slate-600 p-0.5" title="Arraste para mover">
                           <GripVertical className="w-4 h-4" />
                         </div>
 
@@ -2187,7 +2187,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                               </span>
                             )}
                           </div>
-                          <span className="text-[10px] text-slate-400 block">{meta.category}</span>
+                          <span className="text-[10px] text-slate-500 dark:text-slate-400 block">{meta.category}</span>
                         </div>
                       </div>
 
@@ -2197,7 +2197,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           onClick={() => toggleCardVisibility(id)}
                           className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
                             isHidden
-                              ? 'border-slate-200 bg-slate-100 text-slate-400 hover:text-slate-700'
+                              ? 'border-slate-200 bg-slate-100 text-slate-500 dark:text-slate-400 hover:text-slate-700'
                               : 'border-slate-200 bg-white text-emerald-700 hover:bg-emerald-50'
                           }`}
                           title={isHidden ? 'Exibir no painel' : 'Ocultar do painel'}
@@ -2274,8 +2274,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 {/* Busca e Filtros de Categoria */}
                 <div className="flex flex-col sm:flex-row items-center gap-2">
                   <div className="relative flex-1 w-full">
-                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                    <input
+                    <Search className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3 top-2.5" />
+                    <input aria-label="Buscar no catálogo por código, indicador ou assunto"
                       type="text"
                       placeholder="Buscar por código, indicador, resíduo, energia..."
                       value={catalogSearch}
@@ -2284,7 +2284,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     />
                   </div>
 
-                  <select
+                  <select aria-label="Filtrar catálogo por categoria"
                     value={catalogCategoryFilter}
                     onChange={e => setCatalogCategoryFilter(e.target.value)}
                     className="text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 focus:outline-hidden text-slate-700 font-semibold w-full sm:w-auto"
@@ -2330,7 +2330,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                                   Relógio Oficial
                                 </span>
                               )}
-                              <span className="text-[10px] font-mono text-slate-400">
+                              <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
                                 ({card.unit || 'indicador'})
                               </span>
                             </div>

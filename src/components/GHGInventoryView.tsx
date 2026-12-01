@@ -154,7 +154,7 @@ export const GHGInventoryView: React.FC<GHGInventoryViewProps> = ({
           )}
           {inv?.reported12 != null && (
             <div className="text-right">
-              <div className="text-[11px] text-slate-400">Informado ao CNJ (escopos 1 e 2, GEE1e2)</div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Informado ao CNJ (escopos 1 e 2, GEE1e2)</div>
               <div className="font-mono font-bold text-sm text-slate-800 dark:text-slate-200">{fmt(inv.reported12)} tCO₂e</div>
             </div>
           )}
@@ -191,7 +191,7 @@ export const GHGInventoryView: React.FC<GHGInventoryViewProps> = ({
                 <Car className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               </div>
               <div className="text-2xl font-bold text-slate-900 dark:text-white font-mono mt-2 tabular-nums">
-                {fmt(inv.scope1)} <span className="text-xs font-sans text-slate-400 font-normal">tCO₂e</span>
+                {fmt(inv.scope1)} <span className="text-xs font-sans text-slate-500 dark:text-slate-400 font-normal">tCO₂e</span>
               </div>
               <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Combustíveis e emissões fugitivas</div>
             </div>
@@ -202,7 +202,7 @@ export const GHGInventoryView: React.FC<GHGInventoryViewProps> = ({
                 <Zap className="w-4 h-4 text-amber-500" />
               </div>
               <div className="text-2xl font-bold text-slate-900 dark:text-white font-mono mt-2 tabular-nums">
-                {fmt(inv.scope2)} <span className="text-xs font-sans text-slate-400 font-normal">tCO₂e</span>
+                {fmt(inv.scope2)} <span className="text-xs font-sans text-slate-500 dark:text-slate-400 font-normal">tCO₂e</span>
               </div>
               <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Energia elétrica adquirida</div>
             </div>
@@ -214,10 +214,10 @@ export const GHGInventoryView: React.FC<GHGInventoryViewProps> = ({
               </div>
               <div className="text-2xl font-bold text-slate-900 dark:text-white font-mono mt-2 tabular-nums">
                 {inv.scope3 == null ? (
-                  <span className="text-base font-sans font-semibold text-slate-400">sem dado</span>
+                  <span className="text-base font-sans font-semibold text-slate-500 dark:text-slate-400">sem dado</span>
                 ) : (
                   <>
-                    {fmt(inv.scope3)} <span className="text-xs font-sans text-slate-400 font-normal">tCO₂e</span>
+                    {fmt(inv.scope3)} <span className="text-xs font-sans text-slate-500 dark:text-slate-400 font-normal">tCO₂e</span>
                   </>
                 )}
               </div>
@@ -288,12 +288,12 @@ export const GHGInventoryView: React.FC<GHGInventoryViewProps> = ({
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800">
                   <tr>
-                    <th className="py-3 px-4">Escopo</th>
-                    <th className="py-3 px-3">Fonte emissora</th>
-                    <th className="py-3 px-3 text-right">Dado de atividade</th>
-                    <th className="py-3 px-3 text-right">Fator de emissão</th>
-                    <th className="py-3 px-3">Origem do fator</th>
-                    <th className="py-3 px-4 text-right">Emissões</th>
+                    <th scope="col" className="py-3 px-4">Escopo</th>
+                    <th scope="col" className="py-3 px-3">Fonte emissora</th>
+                    <th scope="col" className="py-3 px-3 text-right">Dado de atividade</th>
+                    <th scope="col" className="py-3 px-3 text-right">Fator de emissão</th>
+                    <th scope="col" className="py-3 px-3">Origem do fator</th>
+                    <th scope="col" className="py-3 px-4 text-right">Emissões</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono text-[11px]">
@@ -303,17 +303,17 @@ export const GHGInventoryView: React.FC<GHGInventoryViewProps> = ({
                         <span className={`px-2 py-0.5 rounded-md text-[10px] whitespace-nowrap ${scopeBadge(l.scope)}`}>Escopo {l.scope}</span>
                       </td>
                       <td className="py-3 px-3 font-sans font-semibold text-slate-900 dark:text-white">
-                        {l.source} <span className="font-mono font-normal text-slate-400">({l.indicatorCode})</span>
+                        {l.source} <span className="font-mono font-normal text-slate-500 dark:text-slate-400">({l.indicatorCode})</span>
                         {l.excluded && <span className="ml-1 font-sans font-normal text-[10px] text-slate-500">fora do total</span>}
                         {l.warning && <div className="font-sans font-normal text-[10px] text-amber-600">{l.warning}</div>}
                       </td>
                       <td className="py-3 px-3 text-right font-bold text-slate-800 dark:text-slate-200 tabular-nums">
                         {l.activity == null ? (
-                          <span className="font-sans font-normal text-slate-400">sem dado</span>
+                          <span className="font-sans font-normal text-slate-500 dark:text-slate-400">sem dado</span>
                         ) : (
                           <>
                             {l.activityUnit === 'tCO₂e' ? fmt(l.activity) : fmtInt(l.activity)}{' '}
-                            <span className="font-sans font-normal text-slate-400">{l.activityUnit}</span>
+                            <span className="font-sans font-normal text-slate-500 dark:text-slate-400">{l.activityUnit}</span>
                             {l.key === 'energia' && l.months != null && l.months < 12 && (
                               <span className="font-sans font-normal text-amber-600"> ({l.months} meses)</span>
                             )}
@@ -322,7 +322,7 @@ export const GHGInventoryView: React.FC<GHGInventoryViewProps> = ({
                       </td>
                       <td className="py-3 px-3 text-right font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
                         {l.factor == null ? '—' : fmt(l.factor, l.factorUnit.startsWith('GWP') ? 1 : 4)}{' '}
-                        <span className="font-sans font-normal text-slate-400">{l.factorUnit}</span>
+                        <span className="font-sans font-normal text-slate-500 dark:text-slate-400">{l.factorUnit}</span>
                       </td>
                       <td className="py-3 px-3 font-sans text-slate-500 dark:text-slate-400 text-[10px]">
                         {l.factorSource}
@@ -375,19 +375,19 @@ export const GHGInventoryView: React.FC<GHGInventoryViewProps> = ({
           <table className="w-full text-xs">
             <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800">
               <tr>
-                <th className="py-2.5 px-4 text-left">Ano</th>
-                <th className="py-2.5 px-3 text-right">Escopo 1</th>
-                <th className="py-2.5 px-3 text-right">Escopo 2</th>
-                <th className="py-2.5 px-3 text-right">Escopo 3 (viagens)</th>
-                <th className="py-2.5 px-3 text-right">Total iPLS</th>
-                <th className="py-2.5 px-3 text-right">Informado 1 e 2</th>
-                <th className="py-2.5 px-4 text-right">Informado 3</th>
+                <th scope="col" className="py-2.5 px-4 text-left">Ano</th>
+                <th scope="col" className="py-2.5 px-3 text-right">Escopo 1</th>
+                <th scope="col" className="py-2.5 px-3 text-right">Escopo 2</th>
+                <th scope="col" className="py-2.5 px-3 text-right">Escopo 3 (viagens)</th>
+                <th scope="col" className="py-2.5 px-3 text-right">Total iPLS</th>
+                <th scope="col" className="py-2.5 px-3 text-right">Informado 1 e 2</th>
+                <th scope="col" className="py-2.5 px-4 text-right">Informado 3</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono text-[11px] tabular-nums">
               {series.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="py-4 text-center font-sans text-slate-400">
+                  <td colSpan={7} className="py-4 text-center font-sans text-slate-500 dark:text-slate-400">
                     Sem dados de atividade lançados para este órgão.
                   </td>
                 </tr>

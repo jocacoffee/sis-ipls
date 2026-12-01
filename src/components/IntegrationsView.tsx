@@ -93,12 +93,12 @@ export const IntegrationsView: React.FC<IntegrationsViewProps> = ({
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800">
                 <tr>
-                  <th className="py-3 px-4">Indicador iPLS</th>
-                  <th className="py-3 px-3">Código CNJ</th>
-                  <th className="py-3 px-3">Campo no PLS-Jud</th>
-                  <th className="py-3 px-3">Última Transmissão</th>
-                  <th className="py-3 px-3 text-center">Status</th>
-                  <th className="py-3 px-4 text-right">Ação</th>
+                  <th scope="col" className="py-3 px-4">Indicador iPLS</th>
+                  <th scope="col" className="py-3 px-3">Código CNJ</th>
+                  <th scope="col" className="py-3 px-3">Campo no PLS-Jud</th>
+                  <th scope="col" className="py-3 px-3">Última Transmissão</th>
+                  <th scope="col" className="py-3 px-3 text-center">Status</th>
+                  <th scope="col" className="py-3 px-4 text-right">Ação</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-[11px]">

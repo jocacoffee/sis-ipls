@@ -586,7 +586,7 @@ export const AnnualReportView: React.FC<AnnualReportViewProps> = ({
           <div className="text-xs sm:text-sm font-semibold text-slate-600 uppercase tracking-wider mt-0.5">
             {orgLabels.letterhead}
           </div>
-          <div className="text-xs text-slate-400 mt-0.5">
+          <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             COMISSÃO PERMANENTE DE GESTÃO SOCIOAMBIENTAL DO PLS
           </div>
           <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 mt-4 tracking-tight">
@@ -595,7 +595,7 @@ export const AnnualReportView: React.FC<AnnualReportViewProps> = ({
           <div className="text-xs font-medium text-slate-500 mt-1 font-mono">
             EXERCÍCIO DE REFERÊNCIA: <strong className="text-slate-800">{selectedYear}</strong> · CICLO {getPlsCycleForYear(selectedYear).cycle}
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
+          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
             Art. 22 da Resolução CNJ nº 400/2021 & Resolução CNJ nº 594/2024 (Justiça Carbono Zero)
           </div>
         </div>
@@ -614,8 +614,8 @@ export const AnnualReportView: React.FC<AnnualReportViewProps> = ({
 
             {/* Quick Search Filter (Screen Only) */}
             <div className="relative print:hidden min-w-[220px]">
-              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
+              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
+              <input aria-label="Buscar indicador por código ou tema"
                 type="text"
                 value={indicatorSearch}
                 onChange={e => setIndicatorSearch(e.target.value)}
@@ -677,14 +677,14 @@ export const AnnualReportView: React.FC<AnnualReportViewProps> = ({
                     <table className="w-full text-left text-[11px]">
                       <thead className="border-b border-slate-200 font-semibold text-slate-600 bg-slate-50/50">
                         <tr>
-                          <th className="py-2 px-2.5 w-14">Cód.</th>
-                          <th className="py-2 px-2">Indicador</th>
-                          <th className="py-2 px-2 text-right">Unid.</th>
-                          <th className="py-2 px-2 text-right">Baseline</th>
-                          <th className="py-2 px-2 text-right">Meta {selectedYear}</th>
-                          <th className="py-2 px-2 text-right">Realizado</th>
-                          <th className="py-2 px-2 text-right">Projeção</th>
-                          <th className="py-2 px-2 text-center">Situação</th>
+                          <th scope="col" className="py-2 px-2.5 w-14">Cód.</th>
+                          <th scope="col" className="py-2 px-2">Indicador</th>
+                          <th scope="col" className="py-2 px-2 text-right">Unid.</th>
+                          <th scope="col" className="py-2 px-2 text-right">Baseline</th>
+                          <th scope="col" className="py-2 px-2 text-right">Meta {selectedYear}</th>
+                          <th scope="col" className="py-2 px-2 text-right">Realizado</th>
+                          <th scope="col" className="py-2 px-2 text-right">Projeção</th>
+                          <th scope="col" className="py-2 px-2 text-center">Situação</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 font-mono text-[11px]">
@@ -825,31 +825,31 @@ export const AnnualReportView: React.FC<AnnualReportViewProps> = ({
                   {/* Metrics Row */}
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
                     <div className="p-2 rounded-xl bg-slate-50 border border-slate-100">
-                      <span className="block text-[10px] text-slate-400">Linha de Base</span>
+                      <span className="block text-[10px] text-slate-500 dark:text-slate-400">Linha de Base</span>
                       <strong className="font-mono text-slate-800">
                         {series.baseline?.value ? series.baseline.value.toLocaleString('pt-BR') : '—'}
                       </strong>
                     </div>
                     <div className="p-2 rounded-xl bg-slate-50 border border-slate-100">
-                      <span className="block text-[10px] text-slate-400">Meta {selectedYear}</span>
+                      <span className="block text-[10px] text-slate-500 dark:text-slate-400">Meta {selectedYear}</span>
                       <strong className="font-mono text-amber-700">
                         {series.target2026 ? series.target2026.toLocaleString('pt-BR') : '—'}
                       </strong>
                     </div>
                     <div className="p-2 rounded-xl bg-slate-50 border border-slate-100">
-                      <span className="block text-[10px] text-slate-400">Realizado {selectedYear}</span>
+                      <span className="block text-[10px] text-slate-500 dark:text-slate-400">Realizado {selectedYear}</span>
                       <strong className="font-mono text-emerald-700">
                         {series.years[selectedYear]?.total ? series.years[selectedYear].total.toLocaleString('pt-BR') : '0'}
                       </strong>
                     </div>
                     <div className="p-2 rounded-xl bg-slate-50 border border-slate-100">
-                      <span className="block text-[10px] text-slate-400">Projeção Anual</span>
+                      <span className="block text-[10px] text-slate-500 dark:text-slate-400">Projeção Anual</span>
                       <strong className="font-mono text-slate-800">
                         {perf?.result?.annualProjection ? Math.round(perf.result.annualProjection).toLocaleString('pt-BR') : '—'}
                       </strong>
                     </div>
                     <div className="p-2 rounded-xl bg-slate-50 border border-slate-100">
-                      <span className="block text-[10px] text-slate-400">Variação YoY</span>
+                      <span className="block text-[10px] text-slate-500 dark:text-slate-400">Variação YoY</span>
                       <strong className={`font-mono ${series.yoyChangePct < 0 ? 'text-emerald-700' : 'text-slate-800'}`}>
                         {series.yoyChangePct > 0 ? '+' : ''}{series.yoyChangePct}%
                       </strong>
@@ -999,6 +999,7 @@ export const AnnualReportView: React.FC<AnnualReportViewProps> = ({
                 {isEditing ? (
                   <div className="space-y-2">
                     <textarea
+                      aria-label={`Texto da seção ${sec.title}`}
                       rows={7}
                       value={sec.content}
                       onChange={e => handleUpdateContent(sec.id, e.target.value)}
@@ -1042,7 +1043,7 @@ export const AnnualReportView: React.FC<AnnualReportViewProps> = ({
 
       {/* AI Generation Settings Modal */}
       {showGenerateModal && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-5 border border-slate-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
@@ -1060,7 +1061,7 @@ export const AnnualReportView: React.FC<AnnualReportViewProps> = ({
               </div>
               <button
                 onClick={() => setShowGenerateModal(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                className="p-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 hover:bg-slate-100"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1131,7 +1132,7 @@ export const AnnualReportView: React.FC<AnnualReportViewProps> = ({
                   <label className="block font-semibold text-slate-700 mb-1">
                     Instruções Específicas para a IA
                   </label>
-                  <textarea
+                  <textarea aria-label="Instruções Específicas para a IA"
                     rows={3}
                     value={customPrompt}
                     onChange={e => setCustomPrompt(e.target.value)}

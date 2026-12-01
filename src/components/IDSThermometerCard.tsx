@@ -189,6 +189,8 @@ export const IDSThermometerCard: React.FC<IDSThermometerCardProps> = ({
     return (
       <div className="relative flex flex-col items-center select-none">
         <svg
+          role="img"
+          aria-label={`Relógio do IDS: ${score.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% — ${activeResult.classification.label}. Meta do CNJ: 80%.`}
           viewBox="0 0 300 230"
           className="w-full max-w-[310px] h-auto drop-shadow-sm transition-all"
         >
@@ -378,7 +380,7 @@ export const IDSThermometerCard: React.FC<IDSThermometerCardProps> = ({
     return (
       <div className="flex items-center gap-5 py-2 select-none">
         {/* Escala Graduada à esquerda do tubo */}
-        <div className="flex flex-col justify-between h-52 text-[10px] font-mono font-bold text-slate-400 py-1">
+        <div className="flex flex-col justify-between h-52 text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 py-1">
           <span className="text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
             100% <span className="w-2 h-0.5 bg-emerald-500"></span>
           </span>
@@ -394,7 +396,7 @@ export const IDSThermometerCard: React.FC<IDSThermometerCardProps> = ({
           <span className="text-rose-700 dark:text-rose-400 flex items-center gap-1">
             25% <span className="w-2 h-0.5 bg-rose-400"></span>
           </span>
-          <span className="text-slate-400 flex items-center gap-1">
+          <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1">
             0% <span className="w-2 h-0.5 bg-slate-300"></span>
           </span>
         </div>
@@ -433,7 +435,7 @@ export const IDSThermometerCard: React.FC<IDSThermometerCardProps> = ({
 
         {/* Display Numérico */}
         <div className="flex flex-col justify-center">
-          <div className="text-[11px] text-slate-400 font-bold uppercase tracking-wider">
+          <div className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">
             Temperatura IDS
           </div>
           <div className="font-mono text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight flex items-baseline gap-1">
@@ -456,7 +458,7 @@ export const IDSThermometerCard: React.FC<IDSThermometerCardProps> = ({
                   </span>
                 )
               ) : (
-                <span className="text-slate-400 text-[11px]">Ano base</span>
+                <span className="text-slate-500 dark:text-slate-400 text-[11px]">Ano base</span>
               )}
             </div>
 
@@ -653,7 +655,7 @@ export const IDSThermometerCard: React.FC<IDSThermometerCardProps> = ({
                 <span className={`text-xs font-mono font-bold ${multiYear.fiveYearChange >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700'}`}>
                   {multiYear.fiveYearChange >= 0 ? `+${multiYear.fiveYearChange.toFixed(1)}%` : `${multiYear.fiveYearChange.toFixed(1)}%`}
                 </span>
-                <span className="text-[10px] text-slate-400 block">no sexênio até {selectedDisplayYear}</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">no sexênio até {selectedDisplayYear}</span>
               </div>
             </div>
 
@@ -689,7 +691,7 @@ export const IDSThermometerCard: React.FC<IDSThermometerCardProps> = ({
                     {/* Mini Visualizador (Mini-Relógio em SVG) */}
                     {viewMode === 'CLOCK' || viewMode === 'COMBINED' ? (
                       <div className="my-1.5 relative w-12 h-10 flex items-center justify-center">
-                        <svg viewBox="0 0 50 40" className="w-12 h-10 overflow-visible">
+                        <svg viewBox="0 0 50 40" className="w-12 h-10 overflow-visible" aria-hidden="true">
                           {/* Trilha do mini relógio */}
                           <path
                             d={describeArc(25, 24, 15, -120, 120)}
@@ -739,7 +741,7 @@ export const IDSThermometerCard: React.FC<IDSThermometerCardProps> = ({
           {/* B. Resumo dos 4 Eixos Temáticos de Maior Peso no IDS */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/80 shadow-2xs">
-              <span className="text-[9px] text-slate-400 font-bold uppercase tracking-wider block">Energia (cre)</span>
+              <span className="text-[9px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider block">Energia (cre)</span>
               <div className="font-mono text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5">
                 {fmtRaw(activeResult.subIndicators.find(i => i.key === 'cre'), 0)} kWh/p
               </div>
@@ -749,7 +751,7 @@ export const IDSThermometerCard: React.FC<IDSThermometerCardProps> = ({
             </div>
 
             <div className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/80 shadow-2xs">
-              <span className="text-[9px] text-slate-400 font-bold uppercase tracking-wider block">Água (cra)</span>
+              <span className="text-[9px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider block">Água (cra)</span>
               <div className="font-mono text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5">
                 {fmtRaw(activeResult.subIndicators.find(i => i.key === 'cra'), 1)} m³/p
               </div>
@@ -759,7 +761,7 @@ export const IDSThermometerCard: React.FC<IDSThermometerCardProps> = ({
             </div>
 
             <div className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/80 shadow-2xs">
-              <span className="text-[9px] text-slate-400 font-bold uppercase tracking-wider block">Copos (cc)</span>
+              <span className="text-[9px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider block">Copos (cc)</span>
               <div className="font-mono text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5">
                 {fmtRaw(activeResult.subIndicators.find(i => i.key === 'cc_ftt'), 2)} centos/p
               </div>
@@ -769,7 +771,7 @@ export const IDSThermometerCard: React.FC<IDSThermometerCardProps> = ({
             </div>
 
             <div className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/80 shadow-2xs">
-              <span className="text-[9px] text-slate-400 font-bold uppercase tracking-wider block">Mulheres Chefia</span>
+              <span className="text-[9px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider block">Mulheres Chefia</span>
               <div className="font-mono text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5">
                 {fmtRaw(activeResult.subIndicators.find(i => i.key === 'pservcf'), 1)}%
               </div>
@@ -810,7 +812,7 @@ export const IDSThermometerCard: React.FC<IDSThermometerCardProps> = ({
                 <span>Redução de Energia Elétrica:</span>
                 <span className="font-mono font-bold text-emerald-700">-{simEnergyReduction}%</span>
               </div>
-              <input
+              <input aria-label="Redução de Energia Elétrica"
                 type="range"
                 min="0"
                 max="30"
@@ -819,7 +821,7 @@ export const IDSThermometerCard: React.FC<IDSThermometerCardProps> = ({
                 onChange={e => setSimEnergyReduction(Number(e.target.value))}
                 className="w-full accent-emerald-600 cursor-pointer"
               />
-              <span className="text-[10px] text-slate-400 block">
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 block">
                 Impacta 2 variáveis no cálculo (energia per capita e por m²).
               </span>
             </div>
@@ -836,7 +838,7 @@ export const IDSThermometerCard: React.FC<IDSThermometerCardProps> = ({
                   className="w-4 h-4 accent-emerald-600 rounded cursor-pointer"
                 />
               </div>
-              <span className="text-[10px] text-slate-400 block">
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 block">
                 Alcança nota máxima 1.0 no indicador `cc.ftt` (Resolução CNJ nº 400/2021).
               </span>
             </div>
@@ -846,7 +848,7 @@ export const IDSThermometerCard: React.FC<IDSThermometerCardProps> = ({
                 <span>Aumentar Mulheres em Chefia:</span>
                 <span className="font-mono font-bold text-purple-700">+{simPservcfBoost}%</span>
               </div>
-              <input
+              <input aria-label="Aumentar Mulheres em Chefia"
                 type="range"
                 min="0"
                 max="20"
@@ -855,7 +857,7 @@ export const IDSThermometerCard: React.FC<IDSThermometerCardProps> = ({
                 onChange={e => setSimPservcfBoost(Number(e.target.value))}
                 className="w-full accent-purple-600 cursor-pointer"
               />
-              <span className="text-[10px] text-slate-400 block">
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 block">
                 Eleva a pontuação do eixo de Gestão de Pessoas e Equidade de Gênero.
               </span>
             </div>
@@ -888,13 +890,13 @@ export const IDSThermometerCard: React.FC<IDSThermometerCardProps> = ({
               <table className="w-full text-xs text-left">
                 <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 font-bold border-b border-slate-200 dark:border-slate-700">
                   <tr>
-                    <th className="py-2.5 px-3">Variável R</th>
-                    <th className="py-2.5 px-3">Indicador Oficial CNJ</th>
-                    <th className="py-2.5 px-3 text-right">Valor Bruto</th>
-                    <th className="py-2.5 px-3 text-center">Referência Min–Max</th>
-                    <th className="py-2.5 px-3 text-right">Nota Uniforme (0 a 1)</th>
-                    <th className="py-2.5 px-3 text-right">Peso AHP</th>
-                    <th className="py-2.5 px-3 text-right">Pontos no IDS</th>
+                    <th scope="col" className="py-2.5 px-3">Variável R</th>
+                    <th scope="col" className="py-2.5 px-3">Indicador Oficial CNJ</th>
+                    <th scope="col" className="py-2.5 px-3 text-right">Valor Bruto</th>
+                    <th scope="col" className="py-2.5 px-3 text-center">Referência Min–Max</th>
+                    <th scope="col" className="py-2.5 px-3 text-right">Nota Uniforme (0 a 1)</th>
+                    <th scope="col" className="py-2.5 px-3 text-right">Peso AHP</th>
+                    <th scope="col" className="py-2.5 px-3 text-right">Pontos no IDS</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono">
@@ -915,12 +917,12 @@ export const IDSThermometerCard: React.FC<IDSThermometerCardProps> = ({
                         </td>
                         <td className="py-2 px-3 font-sans font-medium text-slate-900 dark:text-white">
                           <div>{sub.name}</div>
-                          <div className="text-[10px] text-slate-400 font-sans">{sub.available ? sub.description : sub.note}</div>
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400 font-sans">{sub.available ? sub.description : sub.note}</div>
                         </td>
                         <td className="py-2 px-3 text-right text-slate-800 dark:text-slate-200 font-bold">
                           {sub.available ? `${fmtRaw(sub, 2)} ${sub.unit}` : <span title={sub.note}>n.d.</span>}
                         </td>
-                        <td className="py-2 px-3 text-center text-slate-400 text-[11px]">
+                        <td className="py-2 px-3 text-center text-slate-500 dark:text-slate-400 text-[11px]">
                           [{sub.minRef} – {sub.maxRef}]
                         </td>
                         <td className="py-2 px-3 text-right">

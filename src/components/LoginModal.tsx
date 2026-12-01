@@ -73,7 +73,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onLogge
               Use seu usuário e senha de rede da Justiça Federal da 1ª Região.
             </p>
           </div>
-          <button type="button" onClick={onClose} className="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Fechar">
+          <button type="button" onClick={onClose} className="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Fechar">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -95,7 +95,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onLogge
 
         <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
           Senha
-          <input
+          <input aria-label="Senha"
             type="password"
             autoComplete="current-password"
             value={password}

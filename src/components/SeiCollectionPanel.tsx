@@ -154,17 +154,17 @@ export const SeiCollectionPanel: React.FC<Props> = ({ organizations, selectedOrg
           <table className="w-full text-xs">
             <thead className="text-slate-500 border-b border-slate-200">
               <tr>
-                <th className="text-left py-2 pr-3">Processo</th>
-                {isConsolidated && <th className="text-left py-2 pr-3">Órgão</th>}
-                <th className="text-left py-2 pr-3">Categoria</th>
-                <th className="text-left py-2 pr-3">Termos / exclusões</th>
-                <th className="text-left py-2 pr-3">Última coleta</th>
-                <th className="text-right py-2">Ações</th>
+                <th scope="col" className="text-left py-2 pr-3">Processo</th>
+                {isConsolidated && <th scope="col" className="text-left py-2 pr-3">Órgão</th>}
+                <th scope="col" className="text-left py-2 pr-3">Categoria</th>
+                <th scope="col" className="text-left py-2 pr-3">Termos / exclusões</th>
+                <th scope="col" className="text-left py-2 pr-3">Última coleta</th>
+                <th scope="col" className="text-right py-2">Ações</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {processes.length === 0 && (
-                <tr><td colSpan={6} className="py-4 text-center text-slate-400">Nenhum processo cadastrado.</td></tr>
+                <tr><td colSpan={6} className="py-4 text-center text-slate-500 dark:text-slate-400">Nenhum processo cadastrado.</td></tr>
               )}
               {processes.map(p => {
                 const manage = canManage(p.organizationId);
@@ -205,7 +205,7 @@ export const SeiCollectionPanel: React.FC<Props> = ({ organizations, selectedOrg
                         <>
                           <div>{p.documentTypes.join(', ') || 'todos os documentos'}</div>
                           {(p.excludeTerms ?? SEI_KIND_DEFAULTS[p.kind || 'ENERGIA'].exclude).length > 0 && (
-                            <div className="text-[11px] text-slate-400 truncate" title={(p.excludeTerms ?? SEI_KIND_DEFAULTS[p.kind || 'ENERGIA'].exclude).join(', ')}>
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate" title={(p.excludeTerms ?? SEI_KIND_DEFAULTS[p.kind || 'ENERGIA'].exclude).join(', ')}>
                               exceto: {(p.excludeTerms ?? SEI_KIND_DEFAULTS[p.kind || 'ENERGIA'].exclude).join(', ')}
                             </div>
                           )}
@@ -228,7 +228,7 @@ export const SeiCollectionPanel: React.FC<Props> = ({ organizations, selectedOrg
                     </td>
                     <td className="py-2 pr-3">
                       <div className="flex items-center gap-1">
-                        {p.lastSyncStatus === 'ERRO' ? <AlertCircle className="w-3.5 h-3.5 text-rose-600" /> : p.lastSyncAt ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> : <Clock className="w-3.5 h-3.5 text-slate-400" />}
+                        {p.lastSyncStatus === 'ERRO' ? <AlertCircle className="w-3.5 h-3.5 text-rose-600" /> : p.lastSyncAt ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> : <Clock className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />}
                         <span>{fmt(p.lastSyncAt)}</span>
                       </div>
                       {p.lastSyncMessage && <div className="text-[11px] text-slate-500 max-w-[260px] truncate" title={p.lastSyncMessage}>{p.lastSyncMessage}</div>}
@@ -292,7 +292,7 @@ export const SeiCollectionPanel: React.FC<Props> = ({ organizations, selectedOrg
             </label>
             <label className="text-xs md:col-span-1">
               <span className="font-semibold text-slate-700">Termos procurados no tipo ou nome do documento</span>
-              <input value={form.documentTypes} onChange={e => setForm({ ...form, documentTypes: e.target.value })} placeholder="Fatura, Nota Fiscal, Faturamento, Nota" className="mt-1 w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5" />
+              <input aria-label="Termos procurados no tipo ou nome do documento" value={form.documentTypes} onChange={e => setForm({ ...form, documentTypes: e.target.value })} placeholder="Fatura, Nota Fiscal, Faturamento, Nota" className="mt-1 w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5" />
             </label>
             <label className="text-xs md:col-span-1">
               <span className="font-semibold text-slate-700">Exclusões</span>
@@ -313,20 +313,20 @@ export const SeiCollectionPanel: React.FC<Props> = ({ organizations, selectedOrg
           <table className="w-full text-xs">
             <thead className="text-slate-500 border-b border-slate-200">
               <tr>
-                <th className="text-left py-2 pr-3">Documento</th>
-                <th className="text-left py-2 pr-3">Órgão</th>
-                <th className="text-left py-2 pr-3">Resultado</th>
-                <th className="text-left py-2">Detalhe</th>
+                <th scope="col" className="text-left py-2 pr-3">Documento</th>
+                <th scope="col" className="text-left py-2 pr-3">Órgão</th>
+                <th scope="col" className="text-left py-2 pr-3">Resultado</th>
+                <th scope="col" className="text-left py-2">Detalhe</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {docs.length === 0 && <tr><td colSpan={4} className="py-4 text-center text-slate-400">Nenhum documento lido ainda.</td></tr>}
+              {docs.length === 0 && <tr><td colSpan={4} className="py-4 text-center text-slate-500 dark:text-slate-400">Nenhum documento lido ainda.</td></tr>}
               {docs.map(d => (
                 <tr key={d.id}>
                   <td className="py-2 pr-3">
                     <span className="font-mono">{d.seiDocumentNumber || d.seiDocumentId}</span> <span className="text-slate-500">· {d.documentType}</span>
                     {d.documentName && d.documentName !== d.documentType && <div className="text-[11px] text-slate-600">{d.documentName}</div>}
-                    <div className="text-[11px] text-slate-400">{fmt(d.syncedAt)}</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">{fmt(d.syncedAt)}</div>
                   </td>
                   <td className="py-2 pr-3">{orgAcr(d.organizationId)}</td>
                   <td className="py-2 pr-3"><span className={`rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${STATUS_STYLE[d.status]}`}>{d.status}</span></td>
@@ -342,7 +342,7 @@ export const SeiCollectionPanel: React.FC<Props> = ({ organizations, selectedOrg
       <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
         <h3 className="text-sm font-bold text-slate-900">Execuções da coleta</h3>
         <div className="mt-3 space-y-2">
-          {runs.length === 0 && <div className="text-xs text-slate-400">Nenhuma execução.</div>}
+          {runs.length === 0 && <div className="text-xs text-slate-500 dark:text-slate-400">Nenhuma execução.</div>}
           {runs.map(r => (
             <div key={r.id} className="rounded-xl border border-slate-200 text-xs">
               <button onClick={() => setOpenRun(openRun === r.id ? null : r.id)} className="w-full flex flex-wrap items-center gap-x-3 gap-y-1 p-2.5 text-left cursor-pointer">

@@ -405,13 +405,13 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
             <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
               <div className="flex items-center justify-between text-xs text-slate-500">
                 <span>Metas Monitoradas</span>
-                <Target className="w-3.5 h-3.5 text-slate-400" />
+                <Target className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
               </div>
               <div className="mt-2 flex items-baseline gap-2">
                 <span className="font-mono text-2xl font-bold text-slate-900">{targets.length}</span>
                 <span className="text-xs text-slate-500">indicadores oficiais</span>
               </div>
-              <p className="mt-1 text-[11px] text-slate-400">Ciclo sexenal SJRR {getPlsCycleForYear(selectedYear).cycle}</p>
+              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Ciclo sexenal SJRR {getPlsCycleForYear(selectedYear).cycle}</p>
             </div>
 
             <div className="rounded-2xl border border-emerald-200/90 bg-white p-4 shadow-xs">
@@ -460,8 +460,8 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
           {/* Filter Bar */}
           <div className="flex flex-col lg:flex-row items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
             <div className="relative w-full lg:w-80">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-3 text-slate-400" />
-              <input
+              <Search className="w-3.5 h-3.5 absolute left-3 top-3 text-slate-500 dark:text-slate-400" />
+              <input aria-label="Buscar meta por código, nome ou sigla"
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
@@ -471,7 +471,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-              <select
+              <select aria-label="Filtrar por abrangência da meta"
                 value={targetScopeFilter}
                 onChange={e => setTargetScopeFilter(e.target.value as any)}
                 className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-emerald-500"
@@ -481,7 +481,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
                 <option value="WITHOUT_TARGET">Sem Meta Fixada ({performances.filter(p => !Boolean(p.target || (p.indicator.targetValue2026 ?? 0) > 0 || p.result.targetValue > 0)).length})</option>
               </select>
 
-              <select
+              <select aria-label="Filtrar por tema"
                 value={selectedThemeFilter}
                 onChange={e => setSelectedThemeFilter(e.target.value)}
                 className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500"
@@ -494,7 +494,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
                 ))}
               </select>
 
-              <select
+              <select aria-label="Filtrar por situação"
                 value={selectedStatus}
                 onChange={e => setSelectedStatus(e.target.value)}
                 className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500"
@@ -571,7 +571,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
 
                       {target?.notes && (
                         <div className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-600 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100 w-fit">
-                          <Info className="w-3 h-3 text-slate-400 shrink-0" />
+                          <Info className="w-3 h-3 text-slate-500 dark:text-slate-400 shrink-0" />
                           <span>{target.notes}</span>
                         </div>
                       )}
@@ -645,7 +645,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
                     <div className="bg-emerald-50/40 p-3 rounded-xl border border-emerald-100 shadow-2xs">
                       <span className="text-emerald-700 text-[11px] block font-medium">Meta {selectedYear}</span>
                       <span className="font-mono font-bold text-emerald-700 text-sm mt-0.5 block tabular-nums">
-                        {target ? `${res.targetValue.toLocaleString('pt-BR')} ${ind.unit}` : <span className="font-sans font-normal text-slate-400 text-xs">sem meta definida</span>}
+                        {target ? `${res.targetValue.toLocaleString('pt-BR')} ${ind.unit}` : <span className="font-sans font-normal text-slate-500 dark:text-slate-400 text-xs">sem meta definida</span>}
                       </span>
                       {target && (
                         <span className="text-[10px] text-emerald-800/80 block mt-0.5">
@@ -691,7 +691,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
 
       {/* Target Editor Modal com Vínculo de Indicador */}
       {editingTarget && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl p-6 animate-in fade-in duration-150 max-h-[92vh] overflow-y-auto">
             {/* Header */}
             <div className="flex items-start justify-between pb-4 border-b border-slate-100 mb-4 gap-3">
@@ -715,7 +715,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
               </div>
               <button
                 onClick={() => setEditingTarget(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors shrink-0 cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors shrink-0 cursor-pointer"
                 aria-label="Fechar"
               >
                 <X className="w-5 h-5" />
@@ -735,7 +735,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
                   </span>
                 </label>
 
-                <select
+                <select aria-label="Indicador da meta"
                   value={editingTarget.indicatorId}
                   onChange={e => handleIndicatorChangeInModal(e.target.value)}
                   className="w-full rounded-xl bg-white border border-emerald-300 p-2.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer shadow-2xs"
@@ -781,7 +781,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
                   <label className="block font-semibold text-slate-700 mb-1">
                     Exercício da Meta *
                   </label>
-                  <select
+                  <select aria-label="Exercício da Meta"
                     value={editingTarget.year}
                     onChange={e => {
                       const newYr = Number(e.target.value);
@@ -864,7 +864,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
                         </label>
                         <label className="block">
                           <span className="block font-semibold text-slate-700 mb-1">A meta é um</span>
-                          <select
+                          <select aria-label="Tipo de meta"
                             value={editingTarget.limitKind}
                             onChange={e => set({ limitKind: e.target.value as 'TETO' | 'PISO' })}
                             className="w-full rounded-xl bg-white border border-slate-300 p-2.5 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-emerald-500"
@@ -895,7 +895,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
                           <label className="block">
                             <span className="block font-semibold text-slate-700 mb-1">Percentual (X) *</span>
                             <span className="relative block">
-                              <input
+                              <input aria-label="Percentual (X)"
                                 type="number"
                                 step="any"
                                 min={0}
@@ -910,7 +910,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
                           </label>
                           <label className="block">
                             <span className="block font-semibold text-slate-700 mb-1">Ano-base</span>
-                            <select
+                            <select aria-label="Ano-base"
                               value={editingTarget.baselineYear}
                               onChange={e => set({ baselineYear: Number(e.target.value) })}
                               className="w-full rounded-xl bg-white border border-slate-300 p-2.5 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-emerald-500"
@@ -944,7 +944,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
                 <label className="block font-semibold text-slate-700 mb-1">
                   Memória de Cálculo & Fundamento Normativo
                 </label>
-                <textarea
+                <textarea aria-label="Memória de Cálculo & Fundamento Normativo"
                   rows={2}
                   value={editingTarget.notes}
                   onChange={e => setEditingTarget({ ...editingTarget, notes: e.target.value })}
@@ -956,9 +956,9 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
               <div>
                 <label className="block font-semibold text-slate-700 mb-1 flex items-center justify-between">
                   <span>Justificativa da Alteração (para Registro de Auditoria) *</span>
-                  <span className="text-[10px] text-slate-400 font-normal">Obrigatório</span>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal">Obrigatório</span>
                 </label>
-                <input
+                <input aria-label="Motivo da alteração (obrigatório)"
                   type="text"
                   required
                   value={editingTarget.reason}
@@ -966,7 +966,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
                   placeholder="Ex: Repactuação de meta aprovada pela Comissão Gestora do PLS-SJRR em ata formal."
                   className="w-full rounded-xl bg-slate-50 border border-slate-300 p-2.5 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                 />
-                <span className="text-[10px] text-slate-400 mt-1 block">
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 block">
                   Ficará gravado de forma rastreável na trilha de auditoria do órgão com usuário, data e hora.
                 </span>
               </div>
@@ -1020,7 +1020,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
 
       {/* Delete Target Confirmation Modal */}
       {targetToDelete && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-in fade-in">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-60 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-in fade-in">
           <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
             <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-rose-50/70">
               <div className="flex items-center gap-2.5">
@@ -1034,7 +1034,7 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
               </div>
               <button
                 onClick={() => { setTargetToDelete(null); setDeleteReason(''); }}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer"
+                className="text-slate-500 dark:text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1054,14 +1054,14 @@ export const TargetsView: React.FC<TargetsViewProps> = ({
                 <label className="block font-semibold text-slate-700 mb-1">
                   Justificativa da Exclusão <span className="text-rose-600">*</span>
                 </label>
-                <textarea
+                <textarea aria-label="Justificativa da Exclusão"
                   rows={3}
                   value={deleteReason}
                   onChange={e => setDeleteReason(e.target.value)}
                   placeholder="Informe o motivo da exclusão desta meta (ex.: exclusão de exigência legal, cancelamento de meta pelo comitê, lançamento indevido)..."
                   className="w-full rounded-xl bg-slate-50 border border-slate-300 p-2.5 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-rose-500"
                 />
-                <span className="text-[10px] text-slate-400 mt-1 block">
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 block">
                   A justificativa será arquivada de forma permanente na trilha de auditoria do PLS.
                 </span>
               </div>

@@ -117,7 +117,7 @@ export const IndicatorInfo: React.FC<IndicatorInfoProps> = ({ indicator, classNa
         type="button"
         aria-label={`Sobre o indicador ${indicator.acronym || indicator.name}`}
         aria-describedby={open ? tipId : undefined}
-        className={`inline-flex shrink-0 items-center justify-center rounded-full text-slate-400 hover:text-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${className}`}
+        className={`inline-flex shrink-0 items-center justify-center rounded-full text-slate-500 dark:text-slate-400 hover:text-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${className}`}
         onMouseEnter={() => setOpen(true)}
         onMouseLeave={() => setOpen(false)}
         onFocus={() => setOpen(true)}

@@ -153,7 +153,7 @@ export const IndicatorsView: React.FC<IndicatorsViewProps> = ({
             <span className="font-mono text-2xl font-bold text-slate-900">{indicators.length}</span>
             <span className="text-xs text-slate-500">indicadores</span>
           </div>
-          <p className="mt-1 text-[11px] text-slate-400">Distribuição nos {themes.length} temas CNJ</p>
+          <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Distribuição nos {themes.length} temas CNJ</p>
         </div>
 
         <div className="rounded-2xl border border-emerald-200/90 bg-white p-4 shadow-xs">
@@ -202,8 +202,8 @@ export const IndicatorsView: React.FC<IndicatorsViewProps> = ({
       {/* Barra de Filtros Modernos */}
       <div className="flex flex-col lg:flex-row items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
         <div className="relative w-full lg:w-80">
-          <Search className="h-3.5 w-3.5 absolute left-3 top-3 text-slate-400" />
-          <input
+          <Search className="h-3.5 w-3.5 absolute left-3 top-3 text-slate-500 dark:text-slate-400" />
+          <input aria-label="Buscar indicador por código, nome ou sigla"
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
@@ -214,7 +214,7 @@ export const IndicatorsView: React.FC<IndicatorsViewProps> = ({
 
         <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
           {/* Tema */}
-          <select
+          <select aria-label="Filtrar por tema"
             value={selectedTheme}
             onChange={e => setSelectedTheme(e.target.value)}
             className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500"
@@ -228,7 +228,7 @@ export const IndicatorsView: React.FC<IndicatorsViewProps> = ({
           </select>
 
           {/* Periodicidade */}
-          <select
+          <select aria-label="Filtrar por periodicidade"
             value={selectedPeriodicity}
             onChange={e => setSelectedPeriodicity(e.target.value)}
             className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500"
@@ -239,7 +239,7 @@ export const IndicatorsView: React.FC<IndicatorsViewProps> = ({
           </select>
 
           {/* Forma de preenchimento */}
-          <select
+          <select aria-label="Filtrar por forma de lançamento"
             value={selectedEntry}
             onChange={e => setSelectedEntry(e.target.value as typeof selectedEntry)}
             className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500"
@@ -251,7 +251,7 @@ export const IndicatorsView: React.FC<IndicatorsViewProps> = ({
           </select>
 
           {/* Status */}
-          <select
+          <select aria-label="Filtrar por situação"
             value={selectedStatus}
             onChange={e => setSelectedStatus(e.target.value)}
             className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500"
@@ -403,7 +403,7 @@ export const IndicatorsView: React.FC<IndicatorsViewProps> = ({
                             <div className="flex items-center justify-between">
                               <span className="text-slate-500 text-[11px]">Meta {selectedYear}:</span>
                               <span className="font-mono font-bold text-emerald-700 tabular-nums">
-                                {!res ? '—' : res.status === 'VARIAVEL_GERAL' ? <span className="font-sans font-normal text-slate-400">não se aplica</span> : !perf?.target ? <span className="font-sans font-normal text-slate-400">sem meta definida</span> : `${res.targetValue.toLocaleString('pt-BR')} ${ind.unit}`}
+                                {!res ? '—' : res.status === 'VARIAVEL_GERAL' ? <span className="font-sans font-normal text-slate-500 dark:text-slate-400">não se aplica</span> : !perf?.target ? <span className="font-sans font-normal text-slate-500 dark:text-slate-400">sem meta definida</span> : `${res.targetValue.toLocaleString('pt-BR')} ${ind.unit}`}
                               </span>
                             </div>
                             {/* Barras dos meses (indicadores mensais e anuais lançados mês a mês) */}
@@ -430,6 +430,7 @@ export const IndicatorsView: React.FC<IndicatorsViewProps> = ({
                           <div className="flex items-center gap-1.5">
                             <button
                               onClick={() => onEditIndicator(ind)}
+                              aria-label={`Editar indicador ${ind.code} — ${ind.name}`}
                               className="rounded-lg bg-white border border-slate-200 hover:bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-700 transition-colors flex items-center gap-1 cursor-pointer"
                               title="Editar texto de definição e periodicidade"
                             >
@@ -439,15 +440,17 @@ export const IndicatorsView: React.FC<IndicatorsViewProps> = ({
                             {!isAutoIndicator(ind) ? (
                             <button
                               onClick={() => onOpenDataIngestion(ind.id)}
+                              aria-label={`Lançar dado do indicador ${ind.code} — ${ind.name}`}
                               className="rounded-lg bg-emerald-50 border border-emerald-200/60 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100 transition-colors cursor-pointer"
                             >
                               + Dado
                             </button>
                             ) : (
-                              <span className="text-[11px] font-semibold text-slate-400" title="Cálculo automático: não aceita lançamento">Automático</span>
+                              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400" title="Cálculo automático: não aceita lançamento">Automático</span>
                             )}
                             <button
                               onClick={() => onSelectIndicator(ind)}
+                              aria-label={`Ver indicador ${ind.code} — ${ind.name}`}
                               className="rounded-lg bg-slate-100 border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer"
                             >
                               Ver
@@ -471,14 +474,14 @@ export const IndicatorsView: React.FC<IndicatorsViewProps> = ({
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
                 <tr>
-                  <th className="py-3 px-4">Código</th>
-                  <th className="py-3 px-3">Indicador</th>
-                  <th className="py-3 px-3">Tema</th>
-                  <th className="py-3 px-3">Periodicidade</th>
-                  <th className="py-3 px-3 text-right">Realizado</th>
-                  <th className="py-3 px-3 text-right">Meta ({selectedYear})</th>
-                  <th className="py-3 px-3 text-center">Status</th>
-                  <th className="py-3 px-4 text-center">Ações</th>
+                  <th scope="col" className="py-3 px-4">Código</th>
+                  <th scope="col" className="py-3 px-3">Indicador</th>
+                  <th scope="col" className="py-3 px-3">Tema</th>
+                  <th scope="col" className="py-3 px-3">Periodicidade</th>
+                  <th scope="col" className="py-3 px-3 text-right">Realizado</th>
+                  <th scope="col" className="py-3 px-3 text-right">Meta ({selectedYear})</th>
+                  <th scope="col" className="py-3 px-3 text-center">Status</th>
+                  <th scope="col" className="py-3 px-4 text-center">Ações</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -509,7 +512,7 @@ export const IndicatorsView: React.FC<IndicatorsViewProps> = ({
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-slate-400 line-clamp-1">{ind.description}</div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">{ind.description}</div>
                       </td>
 
                       <td className="py-3 px-3 text-slate-600">
@@ -544,7 +547,7 @@ export const IndicatorsView: React.FC<IndicatorsViewProps> = ({
                       </td>
 
                       <td className="py-3 px-3 text-right font-mono font-semibold text-slate-700 tabular-nums">
-                        {!res ? '—' : res.status === 'VARIAVEL_GERAL' ? <span className="font-sans font-normal text-slate-400">não se aplica</span> : !perf?.target ? <span className="font-sans font-normal text-slate-400">sem meta definida</span> : `${res.targetValue.toLocaleString('pt-BR')} ${ind.unit}`}
+                        {!res ? '—' : res.status === 'VARIAVEL_GERAL' ? <span className="font-sans font-normal text-slate-500 dark:text-slate-400">não se aplica</span> : !perf?.target ? <span className="font-sans font-normal text-slate-500 dark:text-slate-400">sem meta definida</span> : `${res.targetValue.toLocaleString('pt-BR')} ${ind.unit}`}
                       </td>
 
                       <td className="py-3 px-3 text-center">
@@ -555,6 +558,7 @@ export const IndicatorsView: React.FC<IndicatorsViewProps> = ({
                         <div className="flex items-center justify-center gap-1.5">
                           <button
                             onClick={() => onEditIndicator(ind)}
+                            aria-label={`Editar indicador ${ind.code} — ${ind.name}`}
                             className="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-semibold border border-slate-200 flex items-center gap-1 cursor-pointer"
                             title="Editar definição e periodicidade"
                           >
@@ -563,6 +567,7 @@ export const IndicatorsView: React.FC<IndicatorsViewProps> = ({
                           </button>
                           <button
                             onClick={() => onSelectIndicator(ind)}
+                            aria-label={`Ver indicador ${ind.code} — ${ind.name}`}
                             className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold cursor-pointer"
                           >
                             Ver
@@ -570,12 +575,13 @@ export const IndicatorsView: React.FC<IndicatorsViewProps> = ({
                           {!isAutoIndicator(ind) ? (
                           <button
                             onClick={() => onOpenDataIngestion(ind.id)}
+                            aria-label={`Lançar dado do indicador ${ind.code} — ${ind.name}`}
                             className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-semibold cursor-pointer"
                           >
                             + Dado
                           </button>
                           ) : (
-                            <span className="text-[11px] font-semibold text-slate-400" title="Cálculo automático: não aceita lançamento">Automático</span>
+                            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400" title="Cálculo automático: não aceita lançamento">Automático</span>
                           )}
                         </div>
                       </td>

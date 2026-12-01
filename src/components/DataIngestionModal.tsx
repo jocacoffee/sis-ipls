@@ -114,7 +114,7 @@ export const DataIngestionModal: React.FC<DataIngestionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
       <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-lg overflow-hidden animate-in fade-in duration-150">
         <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-800/40">
           <div className="flex items-center gap-2.5">
@@ -133,7 +133,7 @@ export const DataIngestionModal: React.FC<DataIngestionModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+            className="p-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
           >
             <X className="w-5 h-5" />
           </button>
@@ -168,7 +168,7 @@ export const DataIngestionModal: React.FC<DataIngestionModalProps> = ({
                 <label className="block text-[11px] font-semibold text-amber-900 dark:text-amber-200 mb-1">
                   Motivo da Alteração / Justificativa *
                 </label>
-                <input
+                <input aria-label="Motivo da Alteração / Justificativa"
                   type="text"
                   required
                   value={reason}
@@ -186,7 +186,7 @@ export const DataIngestionModal: React.FC<DataIngestionModalProps> = ({
               Indicador PLS *
               {selectedIndicator && <IndicatorInfo indicator={selectedIndicator} />}
             </label>
-            <select
+            <select aria-label="Indicador PLS"
               value={indicatorId}
               onChange={e => {
                 setIndicatorId(e.target.value);
@@ -212,7 +212,7 @@ export const DataIngestionModal: React.FC<DataIngestionModalProps> = ({
                   {getPlsCycleForYear(year).cycle} ({getPlsCycleForYear(year).status})
                 </span>
               </label>
-              <select
+              <select aria-label="Exercício (Ano)"
                 value={year}
                 onChange={e => {
                   setYear(Number(e.target.value));
@@ -241,7 +241,7 @@ export const DataIngestionModal: React.FC<DataIngestionModalProps> = ({
                   <span className="text-[10px] bg-emerald-200 text-emerald-800 px-1.5 py-0.5 rounded font-mono">Consolidado</span>
                 </div>
               ) : (
-                <select
+                <select aria-label="Mês de referência"
                   value={month}
                   onChange={e => {
                     setMonth(Number(e.target.value));
@@ -308,7 +308,7 @@ export const DataIngestionModal: React.FC<DataIngestionModalProps> = ({
               <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Valor Medido *
               </label>
-              <input
+              <input aria-label="Valor Medido"
                 type="number"
                 step="any"
                 required
@@ -342,7 +342,7 @@ export const DataIngestionModal: React.FC<DataIngestionModalProps> = ({
               <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Unidade
               </label>
-              <input
+              <input aria-label="Unidade"
                 type="text"
                 disabled
                 value={selectedIndicator?.unit || ''}
@@ -357,7 +357,7 @@ export const DataIngestionModal: React.FC<DataIngestionModalProps> = ({
               <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Origem do Dado *
               </label>
-              <select
+              <select aria-label="Origem do Dado"
                 value={sourceType}
                 onChange={e => setSourceType(e.target.value as SourceType)}
                 className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
@@ -374,7 +374,7 @@ export const DataIngestionModal: React.FC<DataIngestionModalProps> = ({
               <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Documento de Referência
               </label>
-              <input
+              <input aria-label="Documento de Referência"
                 type="text"
                 value={sourceReference}
                 onChange={e => setSourceReference(e.target.value)}
@@ -389,7 +389,7 @@ export const DataIngestionModal: React.FC<DataIngestionModalProps> = ({
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
               Processo SEI Vinculado
             </label>
-            <input
+            <input aria-label="Processo SEI Vinculado"
               type="text"
               value={processNumber}
               onChange={e => setProcessNumber(e.target.value)}
@@ -403,7 +403,7 @@ export const DataIngestionModal: React.FC<DataIngestionModalProps> = ({
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
               Observações Técnicas
             </label>
-            <textarea
+            <textarea aria-label="Observações Técnicas"
               rows={2}
               value={notes}
               onChange={e => setNotes(e.target.value)}

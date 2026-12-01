@@ -153,7 +153,7 @@ export const PermissionsView: React.FC<PermissionsViewProps> = ({ authUser, orga
           </label>
           <label className="text-xs font-semibold text-slate-700">
             Papel
-            <select
+            <select aria-label="Papel"
               value={form.role}
               onChange={e => setForm(f => ({ ...f, role: e.target.value as PermissionRow['role'] }))}
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
@@ -166,7 +166,7 @@ export const PermissionsView: React.FC<PermissionsViewProps> = ({ authUser, orga
           </label>
           <label className="text-xs font-semibold text-slate-700">
             Órgão
-            <select
+            <select aria-label="Órgão"
               value={form.role === 'ADMIN' ? '' : isAdmin ? form.organizationId : authUser.organizationId || ''}
               onChange={e => setForm(f => ({ ...f, organizationId: e.target.value }))}
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
@@ -180,7 +180,7 @@ export const PermissionsView: React.FC<PermissionsViewProps> = ({ authUser, orga
           </label>
           <label className="text-xs font-semibold text-slate-700">
             Válido até (opcional)
-            <input
+            <input aria-label="Válido até (opcional)"
               type="date"
               value={form.expiresAt}
               onChange={e => setForm(f => ({ ...f, expiresAt: e.target.value }))}
@@ -208,7 +208,7 @@ export const PermissionsView: React.FC<PermissionsViewProps> = ({ authUser, orga
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h3 className="text-sm font-bold text-slate-800">Acessos concedidos</h3>
           {isAdmin && (
-            <select value={filterOrg} onChange={e => setFilterOrg(e.target.value)} className="rounded-lg border border-slate-300 px-2 py-1 text-xs">
+            <select aria-label="Filtrar acessos por órgão" value={filterOrg} onChange={e => setFilterOrg(e.target.value)} className="rounded-lg border border-slate-300 px-2 py-1 text-xs">
               <option value="ALL">Todos os órgãos</option>
               <option value="ADMINS">Administradores</option>
               {assignableOrgs.map(o => <option key={o.id} value={o.id}>{o.acronym}</option>)}
@@ -229,13 +229,13 @@ export const PermissionsView: React.FC<PermissionsViewProps> = ({ authUser, orga
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs text-slate-500 border-b border-slate-200">
-                  <th className="py-2 pr-3">Usuário</th>
-                  <th className="py-2 pr-3">Papel</th>
-                  <th className="py-2 pr-3">Órgão</th>
-                  <th className="py-2 pr-3">Validade</th>
-                  <th className="py-2 pr-3">Concedido por</th>
-                  <th className="py-2 pr-3">Último acesso</th>
-                  <th className="py-2" />
+                  <th scope="col" className="py-2 pr-3">Usuário</th>
+                  <th scope="col" className="py-2 pr-3">Papel</th>
+                  <th scope="col" className="py-2 pr-3">Órgão</th>
+                  <th scope="col" className="py-2 pr-3">Validade</th>
+                  <th scope="col" className="py-2 pr-3">Concedido por</th>
+                  <th scope="col" className="py-2 pr-3">Último acesso</th>
+                  <th scope="col" className="py-2" />
                 </tr>
               </thead>
               <tbody>

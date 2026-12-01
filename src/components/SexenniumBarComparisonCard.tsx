@@ -27,6 +27,7 @@ import {
   Filter
 } from 'lucide-react';
 import { Indicator, IndicatorMeasurement, IndicatorTarget } from '../types';
+import { chartSummary, MONTHS_PT } from '../utils/a11y';
 
 interface SexenniumBarComparisonCardProps {
   measurements: IndicatorMeasurement[];
@@ -449,7 +450,7 @@ export const SexenniumBarComparisonCard: React.FC<SexenniumBarComparisonCardProp
         <div className="flex flex-wrap items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 mb-3 text-xs">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-semibold text-slate-600 flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5 text-slate-400" />
+              <Calendar className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
               Período:
             </span>
             <div className="flex flex-wrap items-center gap-1">
@@ -488,7 +489,7 @@ export const SexenniumBarComparisonCard: React.FC<SexenniumBarComparisonCardProp
 
           <div className="flex items-center gap-1.5 text-slate-600 text-xs">
             <span>De:</span>
-            <select
+            <select aria-label="De"
               value={startYear}
               onChange={e => {
                 const val = Number(e.target.value);
@@ -501,7 +502,7 @@ export const SexenniumBarComparisonCard: React.FC<SexenniumBarComparisonCardProp
               ))}
             </select>
             <span>Até:</span>
-            <select
+            <select aria-label="Até"
               value={endYear}
               onChange={e => {
                 const val = Number(e.target.value);
@@ -519,7 +520,7 @@ export const SexenniumBarComparisonCard: React.FC<SexenniumBarComparisonCardProp
         {/* Category Filter & Indicator Tabs */}
         <div className="space-y-2 mb-4">
           <div className="flex flex-wrap items-center gap-1 text-xs">
-            <span className="text-slate-400 text-[11px] font-medium mr-1">
+            <span className="text-slate-500 dark:text-slate-400 text-[11px] font-medium mr-1">
               Eixo:
             </span>
             <button
@@ -603,7 +604,7 @@ export const SexenniumBarComparisonCard: React.FC<SexenniumBarComparisonCardProp
           <div className="space-y-4">
             {/* SVG Canvas */}
             <div className="relative overflow-hidden bg-slate-50/50 rounded-xl p-2 border border-slate-100">
-              <svg viewBox={`0 0 ${svgWidth} ${svgHeight}`} className="w-full h-auto select-none">
+              <svg viewBox={`0 0 ${svgWidth} ${svgHeight}`} className="w-full h-auto select-none" role="img" aria-label={chartSummary('Gráfico de barras por exercício', currentIndConfig.name, [{ labels: sexenniumSeries.map(r => r.year), values: sexenniumSeries.map(r => r.totalAnnual) }], { unit: currentIndConfig.unit, extra: `Meta: ${currentIndConfig.sexenniumTarget.toLocaleString('pt-BR')}.` })}>
                 <defs>
                   {/* Linear Gradient for Bars */}
                   <linearGradient id="sexennium-bar-gradient" x1="0" y1="0" x2="0" y2="1">
@@ -891,7 +892,7 @@ export const SexenniumBarComparisonCard: React.FC<SexenniumBarComparisonCardProp
               <div>
                 <span className="text-[10.5px] text-slate-500 block font-medium">Linha de Base ({activeYears[0] || 2021})</span>
                 <span className="font-mono text-sm font-bold text-slate-800">
-                  {base2021.toLocaleString('pt-BR')} <span className="text-[10px] text-slate-400 font-normal">{currentIndConfig.unit}</span>
+                  {base2021.toLocaleString('pt-BR')} <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal">{currentIndConfig.unit}</span>
                 </span>
               </div>
 
@@ -905,7 +906,7 @@ export const SexenniumBarComparisonCard: React.FC<SexenniumBarComparisonCardProp
               <div>
                 <span className="text-[10.5px] text-slate-500 block font-medium">Meta do Sexênio</span>
                 <span className="font-mono text-sm font-bold text-slate-900">
-                  {currentIndConfig.sexenniumTarget.toLocaleString('pt-BR')} <span className="text-[10px] text-slate-400 font-normal">{currentIndConfig.unit}</span>
+                  {currentIndConfig.sexenniumTarget.toLocaleString('pt-BR')} <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal">{currentIndConfig.unit}</span>
                 </span>
               </div>
 
@@ -977,7 +978,7 @@ export const SexenniumBarComparisonCard: React.FC<SexenniumBarComparisonCardProp
                           <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">
                             {config.code}
                           </span>
-                          <span className="text-[10px] font-bold text-slate-400 font-mono">
+                          <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 font-mono">
                             {config.unit}
                           </span>
                         </div>
@@ -1008,7 +1009,7 @@ export const SexenniumBarComparisonCard: React.FC<SexenniumBarComparisonCardProp
 
                   {/* SVG Bar Chart for this indicator across activeYears */}
                   <div className="bg-slate-50/70 rounded-lg p-1.5 border border-slate-100 my-2">
-                    <svg viewBox={`0 0 ${cardSvgWidth} ${cardSvgHeight}`} className="w-full h-auto select-none">
+                    <svg viewBox={`0 0 ${cardSvgWidth} ${cardSvgHeight}`} className="w-full h-auto select-none" role="img" aria-label={chartSummary('Gráfico de barras por exercício', config.name, [{ labels: series.map(r => r.year), values: series.map(r => r.totalAnnual) }], { unit: config.unit })}>
                       {/* Grid tick line */}
                       <line
                         x1={cardPadLeft}
@@ -1114,7 +1115,7 @@ export const SexenniumBarComparisonCard: React.FC<SexenniumBarComparisonCardProp
                     <span className="text-emerald-700 font-bold">
                       {activeYears[activeYears.length - 1]}: {cEnd.toLocaleString('pt-BR')} {config.unit}
                     </span>
-                    <span className="text-slate-400 text-[10px]">
+                    <span className="text-slate-500 dark:text-slate-400 text-[10px]">
                       Clique para expandir →
                     </span>
                   </div>
@@ -1132,15 +1133,15 @@ export const SexenniumBarComparisonCard: React.FC<SexenniumBarComparisonCardProp
             <table className="w-full text-xs text-left">
               <thead className="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
                 <tr>
-                  <th className="py-2.5 px-3">Código</th>
-                  <th className="py-2.5 px-3">Indicador PLS</th>
+                  <th scope="col" className="py-2.5 px-3">Código</th>
+                  <th scope="col" className="py-2.5 px-3">Indicador PLS</th>
                   {activeYears.map(y => (
-                    <th key={y} className="py-2.5 px-3 text-right">
+                    <th scope="col" key={y} className="py-2.5 px-3 text-right">
                       {y} {y === 2021 ? '(Base)' : y === 2026 ? '(Proj.)' : ''}
                     </th>
                   ))}
-                  <th className="py-2.5 px-3 text-right">Meta Sexênio</th>
-                  <th className="py-2.5 px-3 text-center">Variação no Período</th>
+                  <th scope="col" className="py-2.5 px-3 text-right">Meta Sexênio</th>
+                  <th scope="col" className="py-2.5 px-3 text-center">Variação no Período</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-mono text-[11px]">
@@ -1204,7 +1205,7 @@ export const SexenniumBarComparisonCard: React.FC<SexenniumBarComparisonCardProp
             Ciclo Institucional PLS (Portaria SJRR/DIREF e Resoluções CNJ nº 400/2021 & 594/2024).
           </span>
         </div>
-        <div className="font-mono text-[10px] text-slate-400">
+        <div className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
           {activeYears.length} exercícios comparados ({startYear} a {endYear}) • Clique em qualquer card para ver detalhes
         </div>
       </div>

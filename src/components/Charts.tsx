@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { MONTH_SHORT_NAMES, MONTH_NAMES } from '../services/calculationEngine';
+import { chartSummary, MONTHS_PT } from '../utils/a11y';
 import {
   TrendingDown,
   TrendingUp,
@@ -258,7 +259,7 @@ export const MonthlyConsumptionLineChart: React.FC<MonthlyConsumptionChartProps>
               className={`text-xs px-2.5 py-1 rounded-lg border font-medium transition-colors ${
                 show2025
                   ? 'bg-slate-100 border-slate-300 text-slate-800 font-semibold'
-                  : 'bg-white border-slate-200 text-slate-400 hover:text-slate-600'
+                  : 'bg-white border-slate-200 text-slate-500 dark:text-slate-400 hover:text-slate-600'
               }`}
               title={`Exibir ou ocultar linha de referência de ${previousYear}`}
             >
@@ -307,7 +308,7 @@ export const MonthlyConsumptionLineChart: React.FC<MonthlyConsumptionChartProps>
           <div>
             <span className="text-[11px] text-slate-500 block">Média Mensal</span>
             <span className="font-mono text-sm font-semibold text-slate-700">
-              {Math.round(recentMonthlyPace).toLocaleString('pt-BR')} <span className="text-[11px] font-normal text-slate-400">{unit}/mês</span>
+              {Math.round(recentMonthlyPace).toLocaleString('pt-BR')} <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">{unit}/mês</span>
             </span>
           </div>
 
@@ -316,7 +317,7 @@ export const MonthlyConsumptionLineChart: React.FC<MonthlyConsumptionChartProps>
           <div>
             <span className="text-[11px] text-slate-500 block">Meta Mensal</span>
             <span className="font-mono text-sm font-semibold text-emerald-700">
-              {monthlyTarget ? monthlyTarget.toLocaleString('pt-BR') : '—'} <span className="text-[11px] font-normal text-slate-400">{unit}</span>
+              {monthlyTarget ? monthlyTarget.toLocaleString('pt-BR') : '—'} <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">{unit}</span>
             </span>
           </div>
 
@@ -327,7 +328,7 @@ export const MonthlyConsumptionLineChart: React.FC<MonthlyConsumptionChartProps>
                 <span className="text-[11px] text-slate-500 block">Projeção Anual</span>
                 <span className="font-mono text-sm font-bold text-indigo-700">
                   {Math.round(acc2026 + recentMonthlyPace * (12 - reportedCount)).toLocaleString('pt-BR')}{' '}
-                  <span className="text-[11px] font-normal text-slate-400">{unit}</span>
+                  <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">{unit}</span>
                 </span>
               </div>
             </>
@@ -337,7 +338,7 @@ export const MonthlyConsumptionLineChart: React.FC<MonthlyConsumptionChartProps>
         {/* MODE 1: CONTINUOUS LINE + GRADIENT SHADOW + DOTTED PROJECTION */}
         {viewMode === 'LINES' && (
           <div className="relative overflow-hidden">
-            <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto">
+            <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto" role="img" aria-label={chartSummary('Gráfico de linhas mês a mês', `${code ? code + ' ' : ''}${title}`, [{ label: String(currentYear), labels: MONTHS_PT, values: data2026 }, { label: String(previousYear), labels: MONTHS_PT, values: data2025 }], { unit, extra: 'A visão em tabela, no botão Tabela, traz os mesmos números.' })}>
               <defs>
                 {/* 1. Sombra / Gradiente Degradê sob a Linha Contínua (Enriquecido para não ficar vazio) */}
                 <linearGradient id={`grad-actual-${gradientId}`} x1="0" y1="0" x2="0" y2="1">
@@ -660,12 +661,12 @@ export const MonthlyConsumptionLineChart: React.FC<MonthlyConsumptionChartProps>
             <table className="w-full text-xs text-left">
               <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
                 <tr>
-                  <th className="py-2.5 px-3">Mês</th>
-                  <th className="py-2.5 px-3 text-right">{previousYear} (Consolidado)</th>
-                  <th className="py-2.5 px-3 text-right">{currentYear} (Realizado / Projeção)</th>
-                  <th className="py-2.5 px-3 text-right">Meta Mensal</th>
-                  <th className="py-2.5 px-3 text-right">Variação vs {previousYear}</th>
-                  <th className="py-2.5 px-3 text-center">Status</th>
+                  <th scope="col" className="py-2.5 px-3">Mês</th>
+                  <th scope="col" className="py-2.5 px-3 text-right">{previousYear} (Consolidado)</th>
+                  <th scope="col" className="py-2.5 px-3 text-right">{currentYear} (Realizado / Projeção)</th>
+                  <th scope="col" className="py-2.5 px-3 text-right">Meta Mensal</th>
+                  <th scope="col" className="py-2.5 px-3 text-right">Variação vs {previousYear}</th>
+                  <th scope="col" className="py-2.5 px-3 text-center">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -693,7 +694,7 @@ export const MonthlyConsumptionLineChart: React.FC<MonthlyConsumptionChartProps>
                             {delta > 0 ? `+${delta.toFixed(1)}%` : `${delta.toFixed(1)}%`}
                           </span>
                         ) : (
-                          <span className="text-slate-400">—</span>
+                          <span className="text-slate-500 dark:text-slate-400">—</span>
                         )}
                       </td>
                       <td className="py-2 px-3 text-center">
@@ -750,7 +751,7 @@ export const MonthlyConsumptionLineChart: React.FC<MonthlyConsumptionChartProps>
           )}
         </div>
 
-        <div className="text-slate-400 font-mono text-[10px]">
+        <div className="text-slate-500 dark:text-slate-400 font-mono text-[10px]">
           {reportedCount} meses consolidados{reportedCount < 12 ? ` • ${12 - reportedCount} meses projetados` : ' • Exercício integral'}
         </div>
       </div>
@@ -884,7 +885,7 @@ export const TrajectoryForecastChart: React.FC<TrajectoryForecastProps> = ({
           <span className="font-mono text-base font-bold text-slate-900">
             {currentAccumulated.toLocaleString('pt-BR')} <span className="text-[11px] font-normal text-slate-500">{unit}</span>
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
+          <span className="text-[10px] text-slate-500 dark:text-slate-400 block mt-0.5">
             {Math.round((currentAccumulated / annualTarget) * 100)}% da meta consumida
           </span>
         </div>
@@ -923,7 +924,7 @@ export const TrajectoryForecastChart: React.FC<TrajectoryForecastProps> = ({
       </div>
 
       <div className="relative overflow-hidden">
-        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto">
+        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto" role="img" aria-label={chartSummary('Gráfico de trajetória acumulada', `${indicatorCode} ${title}`, [{ label: 'Realizado no mês', labels: MONTHS_PT, values: monthlyActual2026 }], { unit, extra: `Meta anual: ${annualTarget.toLocaleString('pt-BR')} ${unit}.` })}>
           <defs>
             <linearGradient id="grad-trajectory-actual" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#4f46e5" stopOpacity="0.32" />
@@ -1145,7 +1146,7 @@ export const SustainabilityIndexCard: React.FC<SustainabilityIndexProps> = ({
         {/* Gauge Center */}
         <div className="flex flex-col items-center justify-center p-3 rounded-xl bg-slate-50/60 border border-slate-100">
           <div className="relative w-40 h-24 flex items-end justify-center overflow-hidden">
-            <svg viewBox="0 0 160 90" className="w-40 h-24">
+            <svg viewBox="0 0 160 90" className="w-40 h-24" role="img" aria-label={`Índice de sustentabilidade: ${score.toFixed(1)} de 100 em ${currentYear}${previousYearScore != null ? `; ${previousYear}: ${previousYearScore.toFixed(1)}` : ''}.`}>
               <path
                 d="M 16 80 A 64 64 0 0 1 144 80"
                 fill="none"
@@ -1184,7 +1185,7 @@ export const SustainabilityIndexCard: React.FC<SustainabilityIndexProps> = ({
                 {delta.toFixed(1)} pts
               </span>
             )}
-            <span className="text-slate-400 font-normal">em relação a {previousYear} ({previousYearScore.toFixed(1)}%)</span>
+            <span className="text-slate-500 dark:text-slate-400 font-normal">em relação a {previousYear} ({previousYearScore.toFixed(1)}%)</span>
           </div>
         </div>
 
@@ -1192,7 +1193,7 @@ export const SustainabilityIndexCard: React.FC<SustainabilityIndexProps> = ({
         <div className="md:col-span-2 space-y-2.5">
           <div className="text-xs font-semibold text-slate-700 mb-1 flex justify-between">
             <span>Desempenho por Eixo Temático do CNJ (Resolução 400/2021)</span>
-            <span className="text-slate-400 font-mono">Peso & Atingimento</span>
+            <span className="text-slate-500 dark:text-slate-400 font-mono">Peso & Atingimento</span>
           </div>
 
           {dimensions.map((dim, i) => {
@@ -1210,7 +1211,7 @@ export const SustainabilityIndexCard: React.FC<SustainabilityIndexProps> = ({
                 <div className="flex items-center justify-between mb-1">
                   <span className="font-medium text-slate-800">{dim.name}</span>
                   <div className="flex items-center gap-2 font-mono">
-                    <span className="text-[10px] text-slate-400">Peso {dim.weight}%</span>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400">Peso {dim.weight}%</span>
                     <span className="font-bold text-slate-900">{dim.score}%</span>
                   </div>
                 </div>
@@ -1367,7 +1368,7 @@ export const FleetEfficiencyChart: React.FC<FleetEfficiencyProps> = ({
         </div>
 
         <div className="relative overflow-hidden">
-          <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto">
+          <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto" role="img" aria-label={chartSummary('Gráfico de eficiência da frota', 'quilômetros por litro', [{ label: String(currentYear), labels: MONTHS_PT, values: eff2026 }], { unit: 'km/L', extra: `Média ${currentYear}: ${avg2026.toFixed(2)} km/L; ${previousYear}: ${avg2025.toFixed(2)} km/L.` })}>
             <defs>
               <linearGradient id="grad-actual-eff" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#d97706" stopOpacity="0.45" />
@@ -1563,7 +1564,7 @@ export const FleetEfficiencyChart: React.FC<FleetEfficiencyProps> = ({
           </div>
         </div>
 
-        <div className="text-slate-400 text-[10px]">
+        <div className="text-slate-500 dark:text-slate-400 text-[10px]">
           Eficiência baseada em abastecimentos oficiais
         </div>
       </div>

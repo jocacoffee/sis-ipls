@@ -155,9 +155,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Brand Header */}
       <div className="p-4 border-b border-slate-800">
         <div className="flex items-center justify-between">
-          <h1 className="min-w-0" title="iPLS — Sistema Inteligente de Gestão do Plano de Logística Sustentável">
+          <div className="min-w-0" title="iPLS — Sistema Inteligente de Gestão do Plano de Logística Sustentável">
             <IplsBrandDark />
-          </h1>
+          </div>
 
           {onToggleCollapse && (
             <button
@@ -178,7 +178,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <Building2 className="w-3.5 h-3.5 text-emerald-400" />
             Órgão Jurisdicional
           </label>
-          <select
+          <select aria-label="Órgão jurisdicional"
             value={selectedOrgId}
             onChange={(e) => setSelectedOrgId(e.target.value)}
             className="w-full bg-slate-800/90 text-xs font-medium text-slate-100 rounded-md border border-slate-700 px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-emerald-500"
@@ -206,7 +206,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {cycleInfo.status === 'VIGENTE' ? 'Vigente' : 'Previsto'}
               </span>
             </div>
-            <select
+            <select aria-label="Ciclo do PLS"
               value={effectiveCycle}
               onChange={(e) => handleCycleSelect(e.target.value)}
               className="w-full bg-slate-800/90 text-xs font-semibold text-slate-100 rounded-md border border-slate-700 px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer hover:border-slate-600 transition-colors"
@@ -253,7 +253,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Navigation Menu */}
-      <div className="flex-1 overflow-y-auto px-3 py-3 space-y-0.5">
+      <div role="navigation" aria-label="Módulos do iPLS" className="flex-1 overflow-y-auto px-3 py-3 space-y-0.5">
         <div className="px-2 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
           Módulos Principais
         </div>
@@ -264,6 +264,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           return (
             <button
               key={item.id}
+              aria-current={isActive ? 'page' : undefined}
               onClick={() => setActiveTab(item.id as ActiveTab)}
               className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
                 isActive
