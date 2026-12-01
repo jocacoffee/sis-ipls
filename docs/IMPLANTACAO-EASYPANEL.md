@@ -95,6 +95,20 @@ pela rota `POST /api/pdf`. O HTML é saneado e o Chromium roda sem rede. Variáv
 `CHROMIUM_PATH` (padrão `/usr/bin/chromium-browser`) e `PDF_TIMEOUT_S` (padrão 90). Se o Chromium
 falhar, o navegador baixa o PDF comum (jsPDF) e avisa o usuário.
 
+**Observabilidade** (detalhes em [OBSERVABILIDADE.md](OBSERVABILIDADE.md)):
+
+```env
+METRICS_TOKEN=<openssl rand -hex 32>   # liga GET /metrics (Prometheus); sem ele, a rota responde 404
+LOG_LEVEL=info                          # debug | info | warn | error
+CHAT_LOG_DAYS=90                        # retenção do registro das perguntas ao chat
+CHAT_LOG_SALT=<openssl rand -hex 32>    # opcional; segredo do hash dos usuários (padrão: SESSION_SECRET)
+HEALTH_REQUIRED=postgres                # dependências que derrubam o /health/ready (503)
+```
+
+- O healthcheck do contêiner usa o `/health/live`, que testa só o processo.
+- O `/health/ready` testa PostgreSQL, IA local, SearXNG, Chromium e LDAP, e informa o status de cada um.
+- Os logs saem em JSON, uma linha por evento, com `requestId` e duração.
+
 ## 4. Domínio (aba Domains)
 
 Aponte o domínio (ex.: `ipls.<secao>.trf1.gov.br`) para o serviço **`ipls-app`**, porta **3000**, com HTTPS.
@@ -106,8 +120,8 @@ Na primeira subida, o banco está vazio e a aplicação importa `data/database.j
 contém os 16 órgãos, o catálogo, as medições de 2021 a 2026 e os complementos do IDS. Ele não
 contém auditoria nem permissões. Confira nos logs do serviço `ipls-app`:
 
-```
-[StorageEngine] PostgreSQL vazio: base inicial importada de data/database.json (27067 medições).
+```json
+{"level":"info","component":"storage","msg":"PostgreSQL vazio: base inicial importada","source":"data/database.json","measurements":27067}
 ```
 
 Depois disso, o PostgreSQL do servidor passa a ser a fonte dos dados. Novos deploys **não**
@@ -137,7 +151,10 @@ pg_restore -U ipls_admin -d ipls_db --clean -n ipls ipls-AAAA-MM-DD.dump
 
 ## 7. Checklist do piloto
 
-- [ ] O deploy terminou e o `/health` responde pelo domínio.
+- [ ] O deploy terminou e o `/health/live` responde pelo domínio.
+- [ ] O `/health/ready` mostra `ok` em `postgres`, `ia_local`, `ldap` e `chromium`.
+- [ ] O `/metrics` responde com o `METRICS_TOKEN` e recusa sem ele.
+- [ ] Uma pergunta ao chat aparece na tela "Saúde do sistema" (administrador).
 - [ ] O painel abre sem login (visualização anônima).
 - [ ] O login com usuário do AD da SJRR funciona.
 - [ ] O administrador (IPLS_ADMINS) vê a tela de Permissões e delega o master de cada seccional.

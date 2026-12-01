@@ -34,11 +34,21 @@ import { indicatorConsolidates, CONSOLIDATED_ORG_ID } from '../services/orgScope
 import { EntryMode, yearEntryMode } from '../services/periodicity';
 import { legacyTargetType, resolveTarget } from '../services/targets';
 import { isAutoIndicator } from '../services/autoCalc';
-import { agentEnabled, runChatAgent } from './agent/chatAgent';
+import { agentEnabled, knownToolNames, runChatAgent } from './agent/chatAgent';
+import { checkAnswer, AnswerCheckResult } from './agent/answerChecks';
+import { chatLogEnabled, chatWeeklyStats, hashUser, listChatInteractions, recordChatInteraction, setChatFeedback } from './obs/chatLog';
+import { chatChecks, chatCheckReasons, chatDuration, chatFeedback, chatRequests, chatToolRounds } from './obs/metrics';
+import { logger } from './obs/logger';
+import { readinessReport } from './obs/health';
+import { travelBIHistory } from './agent/travelBI';
+import type { ChatInteraction, ChatMessage } from '../types';
 import { ChatStage, clearChatStage, getChatStage, setChatStage, validRequestId } from './agent/chatProgress';
 import { ingestEnergyInvoice } from './invoiceIngest';
 import { computeGHGInventory, hasGHGData, sumGHGInventories } from '../services/ghgInventory';
 import { runTravelBISync, travelBIStatus } from './agent/travelBI';
+
+const log = logger('api');
+const chatLog = logger('chat');
 
 export function createApiRouter() {
   const router = express.Router();
@@ -535,7 +545,7 @@ export function createApiRouter() {
     try {
       await storage.saveNow();
     } catch (err) {
-      console.error('[API] Falha ao gravar no banco:', err);
+      log.error('Falha ao gravar no banco', { err });
       return res.status(500).json({ error: 'Falha ao gravar no banco de dados. O lançamento não foi confirmado.' });
     }
     res.json({ success: true, measurement, persisted: true });
@@ -645,7 +655,7 @@ export function createApiRouter() {
     try {
       await storage.saveNow();
     } catch (err) {
-      console.error('[API] Falha ao gravar no banco:', err);
+      log.error('Falha ao gravar no banco', { err });
       return res.status(500).json({ error: 'Falha ao gravar no banco de dados. O lançamento não foi confirmado.' });
     }
     res.json({
@@ -864,35 +874,137 @@ export function createApiRouter() {
     const fail = (status: number, error: string) =>
       streaming ? (emit({ type: 'error', error }), res.end()) : res.status(status).json({ error });
 
-    // Agente com ferramentas (modelo local consulta a base sob demanda); se falhar, usa o chat com contexto fixo
-    if (provider === 'local' && !localConfig && agentEnabled()) {
-      const t0 = Date.now();
+    const startedAt = Date.now();
+    const cleanQuery = query.trim().slice(0, 4000);
+    const history: { role: 'user' | 'assistant'; content: string }[] = Array.isArray(conversationHistory) ? conversationHistory : [];
+    const selectedYear = Number(year) || new Date().getFullYear();
+    const username = currentUser()?.username || '';
+
+    /**
+     * Verifica a resposta, registra a interação (com o resultado e os tempos) e acrescenta à mensagem
+     * o id do registro (para a avaliação 👍/👎) e o aviso de qualidade.
+     */
+    const finalize = (
+      message: ChatMessage,
+      info: {
+        path: ChatInteraction['path'];
+        trace?: { tool: string; args: unknown; ok: boolean; ms: number }[];
+        toolResults?: string[];
+        llmMs?: number;
+        llmCalls?: number;
+        toolRounds?: number;
+        finishReason?: string;
+        model?: string;
+        agentError?: string;
+      }
+    ): ChatMessage => {
+      const totalMs = Date.now() - startedAt;
+      const trace = info.trace || [];
+      let check: AnswerCheckResult;
       try {
-        const { trace, ...message } = await runChatAgent({
-          query: query.trim().slice(0, 4000),
-          conversationHistory: Array.isArray(conversationHistory) ? conversationHistory : [],
+        check = checkAnswer({
+          answer: message.text || '',
+          query: cleanQuery,
+          history: history.filter(h => h?.role === 'user').map(h => String(h.content || '').slice(0, 2000)),
+          toolResults: info.toolResults || [],
+          toolArgs: trace.map(t => t.args),
+          toolNames: trace.map(t => t.tool),
+          knownToolNames: knownToolNames(),
+          orgAcronym: org.acronym,
+          year: selectedYear,
+          orgAcronyms: db.organizations.map(o => o.acronym).filter(Boolean),
+          alwaysAllowedOrgs: db.organizations.filter(o => o.isConsolidated || o.id === CONSOLIDATED_ORG_ID).map(o => o.acronym),
+          finishReason: info.finishReason,
+          // No chat com contexto fixo os números vêm do contexto enviado, não de ferramentas
+          checkNumbers: info.path === 'agent'
+        });
+      } catch (err) {
+        chatLog.error('Falha nas verificações automáticas', { err });
+        check = { status: 'aprovada', reasons: [], numbers: { checked: 0, unverified: [] }, numbersApplicable: false };
+      }
+
+      chatDuration.observe({ path: info.path }, totalMs / 1000);
+      chatRequests.inc({ path: info.path, result: 'ok' });
+      chatChecks.inc({ status: check.status });
+      check.reasons.forEach(r => chatCheckReasons.inc({ reason: r.code }));
+      if (info.path === 'agent') chatToolRounds.observe(info.toolRounds || 0);
+
+      const rec = username
+        ? recordChatInteraction({
+            requestId: requestId || undefined,
+            userHash: hashUser(username),
+            organizationId: org.id,
+            organizationAcronym: org.acronym,
+            year: selectedYear,
+            question: cleanQuery,
+            answer: message.text || '',
+            path: info.path,
+            provider: String(message.providerUsed || provider),
+            model: info.model || message.modelUsed,
+            tools: trace.map(t => ({ tool: t.tool, ok: t.ok, ms: t.ms })),
+            timings: { totalMs, llmMs: info.llmMs, llmCalls: info.llmCalls, toolRounds: info.toolRounds },
+            ...(info.agentError ? { agentError: info.agentError.slice(0, 300) } : {}),
+            check: {
+              status: check.status,
+              reasons: check.reasons,
+              numbersChecked: check.numbers.checked,
+              unverifiedNumbers: check.numbers.unverified
+            }
+          })
+        : null;
+
+      chatLog.info('Resposta do chat', {
+        path: info.path,
+        org: org.acronym,
+        year: selectedYear,
+        ms: totalMs,
+        llmMs: info.llmMs,
+        llmCalls: info.llmCalls,
+        toolRounds: info.toolRounds,
+        tools: trace.map(t => `${t.tool}${t.ok ? '' : '(erro)'}`),
+        check: check.status,
+        reasons: check.reasons.map(r => r.code),
+        interactionId: rec?.id
+      });
+
+      return {
+        ...message,
+        ...(rec ? { interactionId: rec.id } : {}),
+        quality: { status: check.status, reasons: check.reasons.map(r => r.detail) }
+      };
+    };
+
+    // Agente com ferramentas (modelo local consulta a base sob demanda); se falhar, usa o chat com contexto fixo
+    let agentError: string | undefined;
+    if (provider === 'local' && !localConfig && agentEnabled()) {
+      try {
+        const { trace, diagnostics, ...message } = await runChatAgent({
+          query: cleanQuery,
+          conversationHistory: history,
           organizationAcronym: org.acronym,
           organizationName: org.name,
           isConsolidated: isConsolidatedOrg(org.id, db.organizations),
-          year: Number(year) || new Date().getFullYear(),
+          year: selectedYear,
           onStage,
           ...(streaming
             ? { onDraft: (text: string) => emit({ type: 'draft', text }), onDraftReset: () => emit({ type: 'reset' }) }
             : {})
         });
-        console.log(
-          `[Agente] ${currentUser()?.username || '?'} · ${org.acronym} · ${Date.now() - t0} ms · ` +
-            (trace
-              .map(t => {
-                const a = t.args as { consulta?: string; endereco?: string } | undefined;
-                const web = t.tool === 'buscar_internet' ? ` "${String(a?.consulta || '').slice(0, 120)}"` : t.tool === 'ler_pagina' ? ` ${String(a?.endereco || '').slice(0, 160)}` : '';
-                return `${t.tool}${web}${t.ok ? '' : '(erro)'}`;
-              })
-              .join(', ') || 'sem ferramentas')
+        return finish(
+          finalize(message, {
+            path: 'agent',
+            trace,
+            toolResults: diagnostics.toolResults,
+            llmMs: diagnostics.llmMs,
+            llmCalls: diagnostics.llmCalls,
+            toolRounds: diagnostics.toolRounds,
+            finishReason: diagnostics.finishReason,
+            model: diagnostics.model
+          })
         );
-        return finish(message);
       } catch (err: any) {
-        console.warn('[Agente] Falhou; usando o chat com contexto fixo:', err?.message || err);
+        agentError = String(err?.message || err);
+        chatLog.warn('Agente falhou; usando o chat com contexto fixo', { err });
         if (streaming) emit({ type: 'reset' });
       }
     }
@@ -917,12 +1029,58 @@ export function createApiRouter() {
         }
       });
 
-      return finish(responseMessage);
+      return finish(finalize(responseMessage, { path: agentError ? 'fallback' : 'context', agentError }));
     } catch (err: any) {
-      console.error('[API] Erro ao processar chat:', err);
+      chatRequests.inc({ path: agentError ? 'fallback' : 'context', result: 'erro' });
+      chatLog.error('Erro ao processar chat', { err, ms: Date.now() - startedAt });
       return fail(500, 'Não foi possível processar a pergunta. Tente novamente.');
     }
   };
+
+  // Avaliação 👍/👎 da resposta, por quem perguntou
+  router.post('/chat/feedback', requireLogin, (req: Request, res: Response) => {
+    const { interactionId, rating, reason } = req.body || {};
+    if (typeof interactionId !== 'string' || !/^chat-[\w-]{4,60}$/.test(interactionId)) {
+      return res.status(400).json({ error: 'Resposta não identificada.' });
+    }
+    if (rating !== 'up' && rating !== 'down') return res.status(400).json({ error: 'Avaliação inválida.' });
+    if (!chatLogEnabled()) return res.status(404).json({ error: 'O registro do chat está desligado.' });
+    const r = setChatFeedback(interactionId, currentUser()?.username || '', rating, optText(reason, 500)?.trim());
+    if (r === 'nao_encontrada') return res.status(404).json({ error: 'Resposta não encontrada (pode ter saído da retenção).' });
+    if (r === 'proibido') return res.status(403).json({ error: 'Só quem fez a pergunta pode avaliar a resposta.' });
+    chatFeedback.inc({ rating });
+    chatLog.info('Avaliação do usuário', { interactionId, rating, withReason: !!reason });
+    res.json({ ok: true });
+  });
+
+  // ---- Saúde do sistema (somente administrador)
+  router.get('/admin/system-health', requireRole('ADMIN'), async (_req: Request, res: Response) => {
+    const ready = await readinessReport();
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      ready,
+      sei: {
+        runs: db.seiSyncRuns.slice(0, 10).map(r => ({
+          id: r.id, trigger: r.trigger, startedAt: r.startedAt, finishedAt: r.finishedAt, status: r.status,
+          processes: r.processes, newDocuments: r.newDocuments, launched: r.launched, pending: r.pending, errors: r.errors,
+          organizationId: r.organizationId
+        }))
+      },
+      travelBI: { runs: travelBIHistory() },
+      chat: {
+        logEnabled: chatLogEnabled(),
+        retentionDays: Math.max(1, Number(process.env.CHAT_LOG_DAYS) || 90),
+        weeks: chatWeeklyStats(12)
+      }
+    });
+  });
+
+  router.get('/admin/chat-interactions', requireRole('ADMIN'), (req: Request, res: Response) => {
+    const f = req.query.filter;
+    const filter = f === 'down' || f === 'todas' ? f : 'alerta';
+    res.set('Cache-Control', 'no-store');
+    res.json({ items: listChatInteractions({ filter, limit: Number(req.query.limit) || 100 }) });
+  });
 
   // Configuração pública da IA (sem segredos)
   router.get('/ai/config', (_req: Request, res: Response) => {
@@ -1015,7 +1173,7 @@ export function createApiRouter() {
         fiveYearComparisons: fiveYearSeries
       });
     } catch (err: any) {
-      console.error('[API] Erro ao gerar relatório anual com LLM:', err);
+      log.error('Erro ao gerar relatório anual com LLM', { err });
       res.status(500).json({
         error: 'Falha na geração do relatório anual.',
         details: err?.message || 'Erro interno no servidor'

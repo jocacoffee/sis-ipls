@@ -23,7 +23,8 @@ import {
   SeiMonitoredProcess,
   SeiSyncedDocument,
   SeiSyncRun,
-  TravelStats
+  TravelStats,
+  ChatInteraction
 } from '../types';
 import {
   INITIAL_ORGANIZATIONS,
@@ -41,6 +42,10 @@ import {
   INITIAL_ALERTS
 } from '../data/seedData';
 import { GHG_COMPLEMENTARY_INDICATORS } from '../data/ghgComplementary';
+import { logger } from './obs/logger';
+import { pgPersist, pgPersistDuration, pgRows } from './obs/metrics';
+
+const log = logger('storage');
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -71,6 +76,8 @@ export interface AppDatabase {
   seiSyncRuns: SeiSyncRun[];
   /** Viagens a serviço agregadas por órgão e ano (painel de BI). */
   travelStats: TravelStats[];
+  /** Interações com o chat de IA (qualidade das respostas; só administrador; retenção CHAT_LOG_DAYS). */
+  chatInteractions: ChatInteraction[];
   lastSavedAt: string;
 }
 
@@ -150,6 +157,7 @@ function normalizeDatabase(parsed: Partial<AppDatabase>): { db: AppDatabase; was
     seiSyncedDocuments: parsed.seiSyncedDocuments || [],
     seiSyncRuns: parsed.seiSyncRuns || [],
     travelStats: parsed.travelStats || [],
+    chatInteractions: parsed.chatInteractions || [],
     lastSavedAt: parsed.lastSavedAt || new Date().toISOString()
   };
   return { db, wasFixed };
@@ -169,7 +177,7 @@ export function readJsonDatabase(): { db: AppDatabase; fromFile: boolean; wasFix
       return { ...normalizeDatabase(parsed), fromFile: true };
     }
   } catch (err) {
-    console.warn('[StorageEngine] Erro ao ler data/database.json; usando seed padrão:', err);
+    log.warn('Erro ao ler data/database.json; usando seed padrão', { err });
   }
   return { ...normalizeDatabase({}), fromFile: false };
 }
@@ -192,7 +200,7 @@ class StorageEngine {
     if (!url) {
       const { db, fromFile, wasFixed } = readJsonDatabase();
       this.db = db;
-      console.log(`[StorageEngine] Modo arquivo: data/database.json (${db.measurements.length} medições).`);
+      log.info('Modo arquivo: data/database.json', { measurements: db.measurements.length });
       if (!fromFile || wasFixed) this.persistJson(db);
       return;
     }
@@ -203,15 +211,12 @@ class StorageEngine {
     if (await this.pg.isEmpty()) {
       const { db, fromFile } = readJsonDatabase();
       await this.pg.persist(db, { replaceAll: true });
-      console.log(
-        `[StorageEngine] PostgreSQL vazio: base inicial importada de ${fromFile ? 'data/database.json' : 'seed padrão'} ` +
-        `(${db.measurements.length} medições).`
-      );
+      log.info('PostgreSQL vazio: base inicial importada', { source: fromFile ? 'data/database.json' : 'seed padrão', measurements: db.measurements.length });
     }
     const { db, wasFixed } = normalizeDatabase(await this.pg.load());
     this.db = db;
     if (wasFixed) await this.saveNow();
-    console.log(`[StorageEngine] Modo PostgreSQL: ${db.organizations.length} órgãos, ${db.measurements.length} medições.`);
+    log.info('Modo PostgreSQL', { organizations: db.organizations.length, measurements: db.measurements.length });
   }
 
   private persistJson(dbState: AppDatabase) {
@@ -221,9 +226,9 @@ class StorageEngine {
       }
       dbState.lastSavedAt = new Date().toISOString();
       fs.writeFileSync(DB_FILE, JSON.stringify(dbState, null, 2), 'utf-8');
-      console.log(`[StorageEngine] Base persistida no disco com sucesso (${dbState.measurements.length} medições).`);
+      log.debug('Base persistida no disco', { measurements: dbState.measurements.length });
     } catch (e) {
-      console.error('[StorageEngine] Falha ao persistir no disco:', e);
+      log.error('Falha ao persistir no disco', { err: e });
       throw e;
     }
   }
@@ -235,8 +240,15 @@ class StorageEngine {
     }
     this.saveTimeout = setTimeout(() => {
       this.saveTimeout = null;
-      this.saveNow().catch(err => console.error('[StorageEngine] Falha na gravação agendada:', err));
+      this.saveNow().catch(err => log.error('Falha na gravação agendada', { err }));
     }, 400);
+  }
+
+  /** Health check do banco (no modo arquivo não há o que testar). */
+  public async ping(timeoutMs: number): Promise<'postgres' | 'json'> {
+    if (!this.pg) return 'json';
+    await this.pg.ping(timeoutMs);
+    return 'postgres';
   }
 
   public getDatabase(): AppDatabase {
@@ -254,19 +266,27 @@ class StorageEngine {
       db.lastSavedAt = new Date().toISOString();
       if (this.pg) {
         let r: { upserted: number; deleted: number };
+        const t0 = Date.now();
         try {
           r = await this.pg.persist(db);
+          pgPersist.inc({ result: 'ok' });
+          pgPersistDuration.observe((Date.now() - t0) / 1000);
+          if (r.upserted) pgRows.inc({ op: 'upsert' }, r.upserted);
+          if (r.deleted) pgRows.inc({ op: 'delete' }, r.deleted);
         } catch (err) {
+          pgPersist.inc({ result: isDataError(err) ? 'recusada' : 'erro' });
+          pgPersistDuration.observe((Date.now() - t0) / 1000);
+          log.error('Falha na gravação no PostgreSQL', { err, ms: Date.now() - t0 });
           // Dado inválido na memória (chave duplicada, restrição do banco): sem desfazer, toda gravação
           // seguinte falharia. Volta ao último estado confirmado no banco. Falha de conexão não descarta nada.
           if (isDataError(err)) {
-            console.error('[StorageEngine] Gravação recusada pelo banco; restaurando o último estado confirmado:', err);
-            await this.reloadConfirmed().catch(e => console.error('[StorageEngine] Falha ao restaurar o estado:', e));
+            log.error('Gravação recusada pelo banco; restaurando o último estado confirmado', { err });
+            await this.reloadConfirmed().catch(e => log.error('Falha ao restaurar o estado', { err: e }));
           }
           throw err;
         }
         if (r.upserted || r.deleted) {
-          console.log(`[StorageEngine] PostgreSQL: ${r.upserted} gravado(s), ${r.deleted} excluído(s).`);
+          log.debug('PostgreSQL gravado', { upserted: r.upserted, deleted: r.deleted, ms: Date.now() - t0 });
         }
       } else {
         this.persistJson(db);

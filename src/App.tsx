@@ -67,6 +67,7 @@ import { isConsolidatedOrg, orgDenominators, orgIdOf } from './services/orgScope
 import { applyAutoCalculations, isAutoIndicator } from './services/autoCalc';
 import { AuthUser, canEnterData, canManageTargets, canManageUsers, fetchCurrentUser, isDevUser, logout } from './services/authClient';
 import { PermissionsView } from './components/PermissionsView';
+import { SystemHealthView } from './components/SystemHealthView';
 import { LoginModal } from './components/LoginModal';
 import { DialogA11yManager } from './components/DialogA11yManager';
 
@@ -869,7 +870,8 @@ export function App() {
     ghg: 'Inventário GEE',
     integrations: 'Integrações (SEI / CNJ)',
     audit: 'Auditoria & Qualidade',
-    users: 'Usuários e Permissões'
+    users: 'Usuários e Permissões',
+    'system-health': 'Saúde do sistema'
   };
 
   return (
@@ -890,6 +892,7 @@ export function App() {
         selectedOrgId={selectedOrgId}
         setSelectedOrgId={setSelectedOrgId}
         showUsersTab={canManageUsers(authUser)}
+        showHealthTab={authUser?.role === 'ADMIN'}
         showDevTabs={isDev}
         showMemberTabs={!!authUser}
         activeAlertsCount={activeAlertsCount}
@@ -1231,6 +1234,8 @@ export function App() {
             }}
           />
         )}
+
+        {activeTab === 'system-health' && authUser?.role === 'ADMIN' && <SystemHealthView />}
 
         {activeTab === 'users' && authUser && canManageUsers(authUser) && (
           <PermissionsView authUser={authUser} organizations={organizations} />

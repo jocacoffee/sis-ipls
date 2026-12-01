@@ -15,6 +15,7 @@ import {
   Network,
   Users,
   ShieldCheck,
+  Activity,
   Building2,
   Calendar,
   Layers,
@@ -41,7 +42,8 @@ export type ActiveTab =
   | 'ghg'
   | 'integrations'
   | 'audit'
-  | 'users';
+  | 'users'
+  | 'system-health';
 
 interface SidebarProps {
   activeTab: ActiveTab;
@@ -52,6 +54,8 @@ interface SidebarProps {
   showUsersTab?: boolean;
   /** Mostra os módulos em construção (perfil dev). */
   showDevTabs?: boolean;
+  /** Tela "Saúde do sistema" (somente administrador). */
+  showHealthTab?: boolean;
   /** Módulos só para usuários logados (Relatório Anual, Auditoria & Qualidade). */
   showMemberTabs?: boolean;
   activeAlertsCount: number;
@@ -71,6 +75,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   selectedOrgId,
   setSelectedOrgId,
   showUsersTab = false,
+  showHealthTab = false,
   showDevTabs = false,
   showMemberTabs = false,
   activeAlertsCount,
@@ -143,7 +148,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           badgeColor: 'bg-amber-600'
         }]
       : []),
-    ...(showUsersTab ? [{ id: 'users', label: 'Usuários e Permissões', icon: Users }] : [])
+    ...(showUsersTab ? [{ id: 'users', label: 'Usuários e Permissões', icon: Users }] : []),
+    ...(showHealthTab ? [{ id: 'system-health', label: 'Saúde do sistema', icon: Activity }] : [])
   ];
 
   return (

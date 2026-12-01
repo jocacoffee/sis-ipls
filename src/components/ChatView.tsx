@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { reportOrgLabels } from '../services/annualReportSections';
 import { ChatMarkdown } from './ChatMarkdown';
 import { ChatThinking } from './ChatThinking';
+import { ChatFeedback, ChatQualityNotice } from './ChatFeedback';
 import type { Organization } from '../types';
 import {
   MessageSquare,
@@ -573,6 +574,9 @@ export const ChatView: React.FC<ChatViewProps> = ({
                   <ChatMarkdown text={msg.text} />
                 )}
 
+                {/* Verificação automática: aviso discreto, sem bloquear a resposta */}
+                {!isUser && msg.quality?.status === 'alerta' && <ChatQualityNotice reasons={msg.quality.reasons} />}
+
                 {/* Evidence & Sources */}
                 {msg.sources && msg.sources.length > 0 && (
                   <div className="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 space-y-2">
@@ -662,6 +666,11 @@ export const ChatView: React.FC<ChatViewProps> = ({
                     )}
                   </button>
                 }
+                {!isUser && msg.interactionId && (
+                  <span className="ml-2">
+                    <ChatFeedback interactionId={msg.interactionId} />
+                  </span>
+                )}
               </div>
             </div>
           );

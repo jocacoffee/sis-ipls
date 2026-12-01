@@ -16,6 +16,9 @@ import { isConsolidatedOrg } from '../../services/orgScope';
 import { seiStatus } from './seiClient';
 import { isSyncRunning, normalizeProcessNumber, runSeiSync } from './seiSync';
 import { parseTerms, SEI_KIND_DEFAULTS, SEI_KINDS, SeiProcessKind } from '../../services/seiDocumentFilter';
+import { logger } from '../obs/logger';
+
+const log = logger('sei');
 
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const kindOf = (v: unknown): SeiProcessKind | null => (SEI_KINDS.some(k => k.kind === v) ? (v as SeiProcessKind) : null);
@@ -123,7 +126,7 @@ export function createSeiRouter() {
     if (!seiStatus().ready) return res.status(409).json({ error: seiStatus().message });
     if (isSyncRunning()) return res.status(409).json({ error: 'Já existe uma coleta em andamento.' });
     runSeiSync({ trigger: 'MANUAL', triggeredBy: user.username, organizationId: scopeOrg, processId }).catch(err =>
-      console.error('[SEI] Falha na coleta manual:', err)
+      log.error('Falha na coleta manual', { err })
     );
     res.status(202).json({ started: true, runId: db.seiSyncRuns[0]?.id });
   });

@@ -39,6 +39,12 @@ e o consolidado vêm já calculados, como no restante do sistema.
 - O log do servidor registra, por pergunta, o usuário, o órgão, o tempo e as ferramentas usadas,
   sem o texto da pergunta.
 
+### Verificações e registro
+
+Cada resposta passa por verificações automáticas: números com fonte, órgão e ano consultados,
+vazamentos e cortes. O resultado fica registrado com a interação, e o usuário pode avaliar a
+resposta com 👍/👎. Detalhes em [OBSERVABILIDADE.md](OBSERVABILIDADE.md).
+
 ## Servidor MCP
 
 - **Endereço:** `https://ipls.jfrr.jus.br/mcp` (transporte *Streamable HTTP*, sem sessão).

@@ -95,6 +95,11 @@ const TAB_TITLES: Record<ActiveTab, { title: string; subtitle: string; category:
     title: 'Usuários e Permissões',
     subtitle: 'Acesso delegado por órgão (master e preenchedores)',
     category: 'Sistema'
+  },
+  'system-health': {
+    title: 'Saúde do sistema',
+    subtitle: 'Dependências, coletas automáticas e qualidade do chat de IA',
+    category: 'Sistema'
   }
 };
 

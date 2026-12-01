@@ -16,6 +16,9 @@ import {
 } from '../types';
 import { queryRAGKnowledge } from '../services/ragEngine';
 import { calculateIndicatorPerformance } from '../services/calculationEngine';
+import { logger } from './obs/logger';
+
+const log = logger('ia');
 
 let aiClient: GoogleGenAI | null = null;
 
@@ -35,7 +38,7 @@ export function getGeminiClient(): GoogleGenAI | null {
     });
     return aiClient;
   } catch (err) {
-    console.error('[GeminiService] Falha ao inicializar SDK Gemini:', err);
+    log.error('Falha ao inicializar SDK Gemini', { err });
     return null;
   }
 }
@@ -123,7 +126,7 @@ Solicitação da Gestão / Usuário:
 
     return response.text || null;
   } catch (err) {
-    console.error('[GeminiService] Erro ao consultar modelo:', err);
+    log.error('Erro ao consultar modelo', { err });
     return null;
   }
 }
@@ -317,7 +320,7 @@ export async function generateGeminiAnnualReport(
         aiModel: `IA local (${model})`
       };
     } catch (err) {
-      console.warn('[LocalAI] Falha ao gerar o relatório anual com a IA local; usando o motor determinístico:', err);
+      log.warn('Falha ao gerar o relatório anual com a IA local; usando o motor determinístico', { err });
       return generateDeterministicAnnualReport(context);
     }
   }
@@ -352,7 +355,7 @@ export async function generateGeminiAnnualReport(
         };
       }
     } catch (err) {
-      console.warn('[GeminiService] Falha na chamada da API Gemini para Relatório Anual, utilizando motor analítico institucional estruturado:', err);
+      log.warn('Falha na API Gemini para o relatório anual; usando o motor analítico', { err });
     }
   }
 
@@ -740,10 +743,10 @@ Pergunta do Usuário / Gestor:
           };
         }
       } catch (err: any) {
-        console.warn('[GeminiService] Erro ao chamar API Gemini na nuvem:', err);
+        log.warn('Erro ao chamar a API Gemini', { err });
       }
     } else {
-      console.warn('[GeminiService] Chave GEMINI_API_KEY não configurada no ambiente. Utilizando fallback.');
+      log.warn('GEMINI_API_KEY não configurada; usando fallback');
     }
   }
 
@@ -777,7 +780,7 @@ Pergunta do Usuário / Gestor:
         modelUsed: `IA local (${usedModel})`
       };
     } catch (err: any) {
-      console.warn('[LocalAI] Falha na IA local:', err?.message);
+      log.warn('Falha na IA local', { err });
       return {
         id: `msg-${Date.now()}`,
         sender: 'assistant',

@@ -24,6 +24,9 @@ import { isAutoIndicator } from '../../services/autoCalc';
 import { acceptsMonthlyEntry } from '../../services/periodicity';
 import { calculateCNJIDS } from '../../services/idsCalculator';
 import { computeGHGInventory, GHGYearInventory, hasGHGData, ISOLATED_SYSTEM_UNTIL, sinFactorFor, sumGHGInventories, TREE_BIOMES, treeBiomeFor, treesFor } from '../../services/ghgInventory';
+import { logger } from '../obs/logger';
+
+const log = logger('agente');
 
 export interface ToolDefinition {
   name: string;
@@ -662,7 +665,7 @@ export function runTool(name: string, args: unknown): { ok: boolean; result: unk
     return { ok: true, result: tool.handler(a) };
   } catch (err: any) {
     const msg = err instanceof ToolError ? err.message : `Falha ao consultar: ${err?.message || err}`;
-    if (!(err instanceof ToolError)) console.error(`[Agente] Erro na ferramenta ${name}:`, err);
+    if (!(err instanceof ToolError)) log.error('Erro na ferramenta', { tool: name, err });
     return { ok: false, result: { erro: msg } };
   }
 }

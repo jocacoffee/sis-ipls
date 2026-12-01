@@ -22,6 +22,10 @@ import type { SeiMonitoredProcess, SeiSyncedDocument, SeiSyncRun } from '../../t
 import { ingestEnergyInvoice } from '../invoiceIngest';
 import { SeiClient, SeiConfigError, seiClientFromEnv, seiStatus } from './seiClient';
 import { hasReader, kindLabel, matchSeiDocument, SEI_KIND_DEFAULTS } from '../../services/seiDocumentFilter';
+import { logger } from '../obs/logger';
+import { seiLastSuccess, seiSyncDocuments, seiSyncDuration, seiSyncRuns } from '../obs/metrics';
+
+const slog = logger('sei');
 
 const env = process.env;
 const AGENT_ACTOR = { username: 'agente-sei', displayName: 'Agente de coleta do SEI' };
@@ -54,9 +58,30 @@ export interface SyncOptions {
 /** Executa a coleta (uma por vez). Devolve o registro da execução. */
 export function runSeiSync(opts: SyncOptions): Promise<SeiSyncRun> {
   if (running) return Promise.reject(new Error('Já existe uma coleta do SEI em andamento. Aguarde terminar.'));
-  running = doSync(opts).finally(() => {
-    running = null;
-  });
+  const t0 = Date.now();
+  running = doSync(opts)
+    .then(run => {
+      const ms = Date.now() - t0;
+      seiSyncRuns.inc({ trigger: opts.trigger, status: run.status });
+      seiSyncDuration.observe(ms / 1000);
+      seiSyncDocuments.inc({ result: 'lancado' }, run.launched);
+      seiSyncDocuments.inc({ result: 'pendente' }, run.pending);
+      seiSyncDocuments.inc({ result: 'ignorado' }, run.ignored);
+      if (run.status === 'OK') seiLastSuccess.set(Date.now() / 1000);
+      slog[run.status === 'OK' ? 'info' : 'warn']('Coleta do SEI concluída', {
+        runId: run.id, trigger: opts.trigger, status: run.status, ms, processes: run.processes,
+        launched: run.launched, pending: run.pending, ignored: run.ignored, errors: run.errors
+      });
+      return run;
+    })
+    .catch(err => {
+      seiSyncRuns.inc({ trigger: opts.trigger, status: 'EXCECAO' });
+      seiSyncDuration.observe((Date.now() - t0) / 1000);
+      throw err;
+    })
+    .finally(() => {
+      running = null;
+    });
   return running;
 }
 
@@ -81,7 +106,7 @@ async function doSync(opts: SyncOptions): Promise<SeiSyncRun> {
   };
   const log = (line: string) => {
     run.log.push(line);
-    console.log(`[SEI] ${line}`);
+    slog.info(line, { runId: run.id });
   };
   db.seiSyncRuns.unshift(run);
   db.seiSyncRuns.splice(MAX_RUNS_KEPT);
@@ -225,17 +250,17 @@ export function startSeiScheduler(): void {
   const hour = env.SEI_SYNC_HOUR === undefined || env.SEI_SYNC_HOUR === '' ? NaN : Number(env.SEI_SYNC_HOUR);
   if (!Number.isInteger(hour) || hour < 0 || hour > 23) return;
   if (!seiStatus().ready) {
-    console.log(`[SEI] Agendamento não iniciado: ${seiStatus().message}`);
+    slog.info('Agendamento não iniciado', { reason: seiStatus().message });
     return;
   }
   let lastDay = '';
-  console.log(`[SEI] Coleta diária agendada para as ${hour}h.`);
+  slog.info('Coleta diária agendada', { hour });
   setInterval(() => {
     const now = new Date();
     const day = now.toISOString().slice(0, 10);
     if (now.getHours() !== hour || day === lastDay || running) return;
     lastDay = day;
-    runSeiSync({ trigger: 'AGENDADO' }).catch(err => console.error('[SEI] Falha na coleta agendada:', err));
+    runSeiSync({ trigger: 'AGENDADO' }).catch(err => slog.error('Falha na coleta agendada', { err }));
   }, 10 * 60 * 1000).unref();
 }
 

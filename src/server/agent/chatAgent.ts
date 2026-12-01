@@ -15,12 +15,19 @@ import { AgentMessage, callLocalLLMWithTools, localLLMSettings, ToolCall, ToolSp
 import { runTool, ToolError, TOOLS } from './tools';
 import { activeWebTools } from './webTools';
 import { ChatStage, stageForTool } from './chatProgress';
+import { logger } from '../obs/logger';
+import { chatLLMDuration } from '../obs/metrics';
+
+const log = logger('agente');
 
 export const agentEnabled = () => (process.env.AI_AGENT || '').toLowerCase() !== 'off';
 
 const MAX_STEPS = () => Math.min(10, Math.max(1, Number(process.env.AI_AGENT_MAX_STEPS || 6)));
 /** Tamanho máximo de cada resultado de ferramenta devolvido ao modelo (caracteres). */
 const MAX_RESULT_CHARS = 5000;
+
+/** Nomes de todas as ferramentas ativas (base e internet). */
+export const knownToolNames = () => [...TOOLS, ...activeWebTools()].map(t => t.name);
 
 export const toolSpecs = (): ToolSpec[] =>
   [...TOOLS, ...activeWebTools()].map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } }));
@@ -33,7 +40,7 @@ async function runAgentTool(name: string, args: unknown): Promise<{ ok: boolean;
     const a = args && typeof args === 'object' ? (args as Record<string, unknown>) : {};
     return { ok: true, result: await web.handler(a) };
   } catch (err: any) {
-    if (!(err instanceof ToolError)) console.error(`[Agente] Erro na ferramenta ${name}:`, err);
+    if (!(err instanceof ToolError)) log.error('Erro na ferramenta', { tool: name, err });
     return { ok: false, result: { erro: err?.message || String(err) } };
   }
 }
@@ -43,6 +50,19 @@ export interface AgentTrace {
   args: unknown;
   ok: boolean;
   ms: number;
+}
+
+/** Dados para as verificações automáticas e para o registro da interação. */
+export interface AgentDiagnostics {
+  /** Resultados das ferramentas exatamente como foram enviados ao modelo. */
+  toolResults: string[];
+  /** Rodadas com chamada de ferramenta. */
+  toolRounds: number;
+  llmCalls: number;
+  llmMs: number;
+  /** Motivo de término da última chamada ao modelo (ex.: "length" = cortada). */
+  finishReason?: string;
+  model: string;
 }
 
 export interface ChatAgentInput {
@@ -182,7 +202,9 @@ const clip = (s: string) => (s.length > MAX_RESULT_CHARS ? `${s.slice(0, MAX_RES
 /**
  * Executa a pergunta com o agente. Lança erro se a IA local falhar (o chamador decide o fallback).
  */
-export async function runChatAgent(input: ChatAgentInput): Promise<ChatMessage & { trace: AgentTrace[] }> {
+export async function runChatAgent(
+  input: ChatAgentInput
+): Promise<ChatMessage & { trace: AgentTrace[]; diagnostics: AgentDiagnostics }> {
   const settings = localLLMSettings();
   const tools = toolSpecs();
   // Orçamento de contexto: ~2,2 caracteres por token, reservando espaço para a resposta
@@ -202,6 +224,7 @@ export async function runChatAgent(input: ChatAgentInput): Promise<ChatMessage &
   let nudged = false;
   let model = settings.model;
   let answer = '';
+  const diag: AgentDiagnostics = { toolResults: [], toolRounds: 0, llmCalls: 0, llmMs: 0, model };
 
   const stage = (s: ChatStage) => {
     try {
@@ -251,7 +274,13 @@ export async function runChatAgent(input: ChatAgentInput): Promise<ChatMessage &
     }
   };
   const callLLM = async (msgs: AgentMessage[], t: ToolSpec[]) => {
+    const t0 = Date.now();
     const out = await callLocalLLMWithTools(msgs, t, { onText });
+    const ms = Date.now() - t0;
+    diag.llmCalls++;
+    diag.llmMs += ms;
+    diag.finishReason = out.finishReason;
+    chatLLMDuration.observe(ms / 1000);
     if (draftTimer) clearTimeout(draftTimer);
     flushDraft();
     return out;
@@ -292,6 +321,7 @@ export async function runChatAgent(input: ChatAgentInput): Promise<ChatMessage &
       break;
     }
     messages.push({ role: 'assistant', content: out.content || null, tool_calls: out.toolCalls });
+    diag.toolRounds++;
     for (const call of out.toolCalls) {
       let args: unknown = {};
       try {
@@ -307,7 +337,9 @@ export async function runChatAgent(input: ChatAgentInput): Promise<ChatMessage &
         const pg = result as { endereco: string; titulo?: string };
         webPages.push({ url: pg.endereco, title: pg.titulo || '' });
       }
-      messages.push({ role: 'tool', tool_call_id: call.id, content: clip(JSON.stringify(result)) });
+      const sent = clip(JSON.stringify(result));
+      if (ok) diag.toolResults.push(sent);
+      messages.push({ role: 'tool', tool_call_id: call.id, content: sent });
     }
   }
 
@@ -355,6 +387,7 @@ export async function runChatAgent(input: ChatAgentInput): Promise<ChatMessage &
     ],
     providerUsed: 'local',
     modelUsed: `IA local com ferramentas (${model})`,
-    trace
+    trace,
+    diagnostics: { ...diag, model }
   };
 }

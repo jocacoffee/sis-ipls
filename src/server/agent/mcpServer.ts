@@ -19,6 +19,9 @@ import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { runTool, TOOLS } from './tools';
+import { logger } from '../obs/logger';
+
+const log = logger('mcp');
 
 interface McpClient {
   name: string;
@@ -36,7 +39,7 @@ function loadClients(): McpClient[] {
     const name = idx > 0 ? entry.slice(0, idx).trim() : `cliente-${k + 1}`;
     const token = idx > 0 ? entry.slice(idx + 1).trim() : entry;
     if (token.length < 32) {
-      console.warn(`[MCP] Chave "${name}" ignorada: use ao menos 32 caracteres.`);
+      log.warn('Chave ignorada: use ao menos 32 caracteres', { client: name });
       return;
     }
     clients.push({ name, hash: sha(token) });
@@ -66,7 +69,7 @@ function buildServer(clientName: string): Server {
     const { name, arguments: args } = request.params;
     const t0 = Date.now();
     const { ok, result } = runTool(name, args || {});
-    console.log(`[MCP] ${clientName} · ${name} ${JSON.stringify(args || {}).slice(0, 200)} · ${Date.now() - t0} ms${ok ? '' : ' · erro'}`);
+    log.info('Ferramenta MCP', { client: clientName, tool: name, args: JSON.stringify(args || {}).slice(0, 200), ms: Date.now() - t0, ok });
     return {
       content: [{ type: 'text' as const, text: JSON.stringify(result, null, 1) }],
       isError: !ok
@@ -85,7 +88,7 @@ export function createMcpRouter() {
     router.use((_req, res) => res.status(404).json({ error: 'Servidor MCP desligado (defina MCP_TOKENS).' }));
     return router;
   }
-  console.log(`[MCP] Servidor MCP ativo em /mcp (${clients.length} chave(s)).`);
+  log.info('Servidor MCP ativo em /mcp', { clients: clients.length });
 
   const authenticate = (req: Request, res: Response, next: NextFunction) => {
     // Navegadores não devem chamar o MCP (proteção contra DNS rebinding / sites de terceiros)
@@ -117,7 +120,7 @@ export function createMcpRouter() {
       await server.connect(transport);
       await transport.handleRequest(req, res, req.body);
     } catch (err) {
-      console.error('[MCP] Erro ao atender requisição:', err);
+      log.error('Erro ao atender requisição', { err });
       if (!res.headersSent) {
         res.status(500).json({ jsonrpc: '2.0', error: { code: -32603, message: 'Erro interno.' }, id: null });
       }

@@ -26,7 +26,7 @@ interface TableSpec {
 const RECORD_COLLECTIONS = [
   'users', 'plsCycles', 'documents', 'actionPlans', 'emissionSources',
   'ghgCalculations', 'plsJudMappings', 'seiConnectors',
-  'seiProcesses', 'seiSyncedDocuments', 'seiSyncRuns', 'travelStats'
+  'seiProcesses', 'seiSyncedDocuments', 'seiSyncRuns', 'travelStats', 'chatInteractions'
 ] as const;
 type RecordCollection = (typeof RECORD_COLLECTIONS)[number];
 
@@ -297,6 +297,18 @@ export class PgStore {
     const s = await this.pool.query('SELECT COALESCE(sum(value), 0) AS s FROM ipls.measurements');
     out.measurements_value_sum = Number(s.rows[0].s);
     return out;
+  }
+
+  /** Consulta mínima para o health check (com tempo limite no servidor). */
+  async ping(timeoutMs: number): Promise<void> {
+    const client = await this.pool.connect();
+    try {
+      await client.query(`SET statement_timeout = ${Math.max(100, Math.floor(timeoutMs))}`);
+      await client.query('SELECT 1');
+    } finally {
+      await client.query('RESET statement_timeout').catch(() => undefined);
+      client.release();
+    }
   }
 
   async close(): Promise<void> {

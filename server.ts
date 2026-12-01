@@ -10,6 +10,15 @@ import { createMcpRouter } from './src/server/agent/mcpServer';
 import { createSeiRouter } from './src/server/agent/seiRoutes';
 import { startSeiScheduler } from './src/server/agent/seiSync';
 import { startTravelBIScheduler } from './src/server/agent/travelBI';
+import { randomUUID } from 'crypto';
+import { logger, runWithRequestId } from './src/server/obs/logger';
+import { httpMetricsMiddleware, metricsHandler } from './src/server/obs/metrics';
+import { liveHandler, readyHandler } from './src/server/obs/health';
+import { startChatLogRetention } from './src/server/obs/chatLog';
+
+const log = logger('servidor');
+const httpLog = logger('http');
+const validId = (v: unknown): v is string => typeof v === 'string' && /^[\w-]{8,64}$/.test(v);
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -53,19 +62,38 @@ async function startServer() {
   app.use(express.json({ limit: '10mb' }));
   app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+  // requestId (cabeçalho X-Request-Id, o id da pergunta do chat ou um novo), log de acesso e métricas HTTP
+  app.use((req, res, next) => {
+    const requestId = validId(req.headers['x-request-id']) ? req.headers['x-request-id'] : validId(req.body?.requestId) ? req.body.requestId : randomUUID();
+    res.setHeader('X-Request-Id', requestId);
+    const t0 = process.hrtime.bigint();
+    const tracked = req.path.startsWith('/api/') || req.path.startsWith('/mcp') || req.path.startsWith('/health') || req.path === '/metrics';
+    if (tracked) {
+      res.on('finish', () => {
+        const ms = Math.round(Number(process.hrtime.bigint() - t0) / 1e6);
+        const route = req.route?.path ? `${req.baseUrl || ''}${req.route.path}` : req.path.replace(/\/[^/]*\d[^/]*/g, '/:id');
+        const quiet = req.path === '/api/ai/chat/progress' || req.path.startsWith('/health');
+        const fields = { method: req.method, route, status: res.statusCode, ms };
+        runWithRequestId(requestId, () => {
+          if (res.statusCode >= 500) httpLog.error('Requisição', fields);
+          else if (quiet) httpLog.debug('Requisição', fields);
+          else httpLog.info('Requisição', fields);
+        });
+      });
+    }
+    runWithRequestId(requestId, () => next());
+  });
+  app.use(httpMetricsMiddleware);
+
   // Carrega a base (PostgreSQL se DATABASE_URL estiver definida; senão data/database.json)
   await storage.init();
 
-  // Health check endpoint for Docker / Kubernetes liveness & readiness probes
-  app.get('/health', (_req, res) => {
-    res.json({
-      status: 'ok',
-      service: 'ipls-sjrr',
-      storage: storage.backend,
-      uptime: process.uptime(),
-      timestamp: new Date().toISOString()
-    });
-  });
+  // Health checks: /health/live (processo) e /health/ready (dependências); /health = live (compatibilidade)
+  app.get('/health', liveHandler);
+  app.get('/health/live', liveHandler);
+  app.get('/health/ready', readyHandler);
+  // Métricas Prometheus (exige METRICS_TOKEN)
+  app.get('/metrics', metricsHandler);
 
   // Servidor MCP (somente leitura, chave de serviço em MCP_TOKENS): LM Studio e outros assistentes
   app.use('/mcp', createMcpRouter());
@@ -83,6 +111,7 @@ async function startServer() {
   app.use('/api', createPdfRouter());
   startSeiScheduler();
   startTravelBIScheduler();
+  startChatLogRetention();
 
   if (!isProd) {
     // Development mode with Vite dev middleware
@@ -101,11 +130,11 @@ async function startServer() {
   }
 
   app.listen(port, () => {
-    console.log(`[SISPLS Inteligente] Servidor ativo em http://0.0.0.0:${port}`);
+    log.info('Servidor ativo', { port: Number(port), env: isProd ? 'production' : 'development', storage: storage.backend });
   });
 }
 
 startServer().catch((err) => {
-  console.error('Falha ao iniciar servidor SISPLS:', err);
+  log.error('Falha ao iniciar o servidor', { err });
   process.exit(1);
 });

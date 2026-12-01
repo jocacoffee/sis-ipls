@@ -65,9 +65,9 @@ USER iplsuser
 # Expose HTTP port
 EXPOSE 3000
 
-# Native health check against /health endpoint
+# Liveness: só o processo (as dependências ficam no /health/ready, para não reiniciar o app quando a IA cai)
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:3000/health || exit 1
+  CMD wget --no-verbose --tries=1 --spider http://localhost:3000/health/live || exit 1
 
 # Start full-stack server
 CMD ["npx", "tsx", "server.ts"]

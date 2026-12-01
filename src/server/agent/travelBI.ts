@@ -19,6 +19,10 @@
 import { gunzipSync } from 'zlib';
 import { storage } from '../storage';
 import type { AuditLog, IndicatorMeasurement, TravelStats } from '../../types';
+import { logger } from '../obs/logger';
+import { travelDuration, travelLastSuccess, travelRuns } from '../obs/metrics';
+
+const log = logger('viagens-bi');
 
 const env = process.env;
 const INDICATOR_ACRONYM = 'GEEViag';
@@ -38,6 +42,20 @@ export interface TravelBIRun {
 
 let lastRun: TravelBIRun | null = null;
 let running = false;
+/** Últimas execuções (memória do processo), para a tela "Saúde do sistema". */
+const history: (TravelBIRun & { ms?: number })[] = [];
+const MAX_HISTORY = 20;
+export const travelBIHistory = () => history.slice();
+
+function remember(run: TravelBIRun, t0: number): TravelBIRun {
+  const ms = Date.now() - t0;
+  history.unshift({ ...run, ms });
+  history.splice(MAX_HISTORY);
+  travelRuns.inc({ trigger: run.trigger, result: run.ok ? 'ok' : 'erro' });
+  travelDuration.observe(ms / 1000);
+  if (run.ok) travelLastSuccess.set(Date.now() / 1000);
+  return run;
+}
 
 export function travelBIStatus() {
   const url = (env.TRAVEL_BI_URL || '').trim();
@@ -128,6 +146,7 @@ export async function runTravelBISync(trigger: TravelBIRun['trigger'] = 'MANUAL'
   if (!url) return (lastRun = { at, trigger, ok: false, message: 'Coleta desligada (defina TRAVEL_BI_URL).' });
   if (running) return { at, trigger, ok: false, message: 'Já há uma coleta em andamento.' };
   running = true;
+  const t0 = Date.now();
   try {
     const key = resourceKeyOf(url);
     const host = await apiHost(url);
@@ -281,12 +300,15 @@ export async function runTravelBISync(trigger: TravelBIRun['trigger'] = 'MANUAL'
       db.auditLogs.unshift(audit);
     }
     await storage.saveNow();
-    console.log(`[Viagens BI] ${run.message}${unmapped.size ? ` Unidades sem órgão: ${[...unmapped].join(', ')}.` : ''}`);
-    return (lastRun = run);
+    log.info('Coleta do BI de viagens concluída', {
+      trigger, ms: Date.now() - t0, trips: run.trips, written: run.written, message: run.message,
+      ...(unmapped.size ? { unmappedUnits: [...unmapped] } : {})
+    });
+    return (lastRun = remember(run, t0));
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    console.error('[Viagens BI] Falha na coleta:', message);
-    return (lastRun = { at, trigger, ok: false, message });
+    log.error('Falha na coleta do BI de viagens', { trigger, ms: Date.now() - t0, err });
+    return (lastRun = remember({ at, trigger, ok: false, message }, t0));
   } finally {
     running = false;
   }
@@ -300,7 +322,7 @@ export function startTravelBIScheduler(): void {
   setTimeout(() => void runTravelBISync('INICIAL'), 60 * 1000).unref();
   if (!Number.isInteger(hour) || hour < 0 || hour > 23) return;
   let lastDay = '';
-  console.log(`[Viagens BI] Coleta diária agendada para as ${hour}h.`);
+  log.info('Coleta diária agendada', { hour });
   setInterval(() => {
     const now = new Date();
     const day = now.toISOString().slice(0, 10);

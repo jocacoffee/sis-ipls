@@ -31,7 +31,7 @@ export interface AsyncToolDefinition {
   handler: (args: Record<string, unknown>) => Promise<unknown>;
 }
 
-const searchUrl = () => (process.env.WEB_SEARCH_URL || 'http://searxng:8080').replace(/\/+$/, '');
+export const searchUrl = () => (process.env.WEB_SEARCH_URL || 'http://searxng:8080').replace(/\/+$/, '');
 export const webSearchEnabled = () => (process.env.WEB_SEARCH || '').toLowerCase() !== 'off';
 const timeoutMs = () => Math.min(60, Math.max(3, Number(process.env.WEB_TIMEOUT_S || 12))) * 1000;
 const MAX_BYTES = 4 * 1024 * 1024;

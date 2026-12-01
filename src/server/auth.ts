@@ -21,6 +21,11 @@ import express, { NextFunction, Request, Response } from 'express';
 import { Client } from 'ldapts';
 import { storage } from './storage';
 import type { AuditLog, PermissionRole, UserPermission } from '../types';
+import { logger } from './obs/logger';
+import { loginAttempts } from './obs/metrics';
+import { hashUser } from './obs/chatLog';
+
+const log = logger('auth');
 
 export type AuthRole = PermissionRole | 'LEITOR';
 
@@ -76,7 +81,7 @@ let sessionSecret = env.SESSION_SECRET || '';
 if (!sessionSecret) {
   if (isProd) throw new Error('SESSION_SECRET é obrigatório em produção (string aleatória longa).');
   sessionSecret = crypto.randomBytes(32).toString('hex');
-  console.warn('[Auth] SESSION_SECRET não definido: usando segredo temporário (sessões caem ao reiniciar).');
+  log.warn('SESSION_SECRET não definido: usando segredo temporário (sessões caem ao reiniciar).');
 }
 
 if (AUTH_MODE === 'dev') {
@@ -84,7 +89,7 @@ if (AUTH_MODE === 'dev') {
   if (isProd && env.AUTH_ALLOW_DEV_IN_PRODUCTION !== 'true') {
     throw new Error('AUTH_MODE=dev não é permitido em produção (use AUTH_ALLOW_DEV_IN_PRODUCTION=true só em testes locais).');
   }
-  console.warn('[Auth] MODO DE TESTE: login sem AD, com senha única de desenvolvimento.');
+  log.warn('MODO DE TESTE: login sem AD, com senha única de desenvolvimento.');
 }
 
 // ------------------------------------------------------------------ logins
@@ -432,6 +437,8 @@ export function createAuthRouter() {
     const loginKey = `login:${normalizeLogin(username) ?? username.trim().toLowerCase().slice(0, 120)}`;
     const ipKey = `ip:${req.ip}`;
     if (isLocked(loginKey, MAX_FAILURES_PER_LOGIN) || isLocked(ipKey, MAX_FAILURES_PER_IP)) {
+      loginAttempts.inc({ result: 'bloqueado' });
+      log.warn('Login bloqueado por excesso de tentativas', { user: hashUser(loginKey.slice(6)) });
       return res.status(429).json({ error: 'Muitas tentativas. Tente novamente em alguns minutos.' });
     }
     try {
@@ -446,16 +453,20 @@ export function createAuthRouter() {
       }
       setSessionCookie(req, res, createSessionToken(identity));
       const user = resolveUser(identity);
-      console.log(`[Auth] Login: ${user.username} (${user.role}, ${user.organizationId ?? 'sem órgão'})`);
+      loginAttempts.inc({ result: 'ok' });
+      log.info('Login', { user: hashUser(user.username), role: user.role, org: user.organizationId ?? null });
       return res.json({ user });
     } catch (err) {
       if (err instanceof AuthError) {
         // Só senha/usuário errados contam (AD fora do ar não bloqueia ninguém)
         addFailure(loginKey);
         addFailure(ipKey);
+        loginAttempts.inc({ result: 'credenciais' });
+        log.warn('Falha de login: usuário ou senha', { user: hashUser(loginKey.slice(6)) });
         return res.status(401).json({ error: err.message });
       }
-      console.error('[Auth] Falha ao consultar o AD:', err);
+      loginAttempts.inc({ result: 'ad_indisponivel' });
+      log.error('Falha ao consultar o AD', { err });
       return res.status(503).json({ error: 'Não foi possível validar o login no AD. Tente novamente mais tarde.' });
     }
   });

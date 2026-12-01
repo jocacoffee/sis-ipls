@@ -577,6 +577,47 @@ export interface ChatMessage {
   isProjection?: boolean;
   providerUsed?: AIProviderMode;
   modelUsed?: string;
+  /** Registro da interação no servidor (para a avaliação 👍/👎). */
+  interactionId?: string;
+  /** Verificações automáticas da resposta: com alerta, a tela pede para conferir os números. */
+  quality?: { status: 'aprovada' | 'alerta'; reasons: string[] };
+}
+
+/** Motivo de alerta das verificações automáticas de uma resposta do chat. */
+export interface ChatCheckReason {
+  code: string;
+  detail: string;
+}
+
+/**
+ * Interação com o chat de IA, registrada para avaliar a qualidade das respostas
+ * (retenção CHAT_LOG_DAYS; consulta só pelo administrador). O usuário fica só em hash.
+ */
+export interface ChatInteraction {
+  id: string;
+  requestId?: string;
+  createdAt: string;
+  /** HMAC do login (não identifica a pessoa sem o segredo do servidor). */
+  userHash: string;
+  organizationId: string;
+  organizationAcronym: string;
+  year: number;
+  question: string;
+  answer: string;
+  /** agent = agente com ferramentas; fallback = contexto fixo após falha do agente; context = contexto fixo direto. */
+  path: 'agent' | 'fallback' | 'context';
+  provider: string;
+  model?: string;
+  tools: { tool: string; ok: boolean; ms: number }[];
+  timings: { totalMs: number; llmMs?: number; llmCalls?: number; toolRounds?: number };
+  agentError?: string;
+  check: {
+    status: 'aprovada' | 'alerta';
+    reasons: ChatCheckReason[];
+    numbersChecked: number;
+    unverifiedNumbers: string[];
+  };
+  feedback?: { rating: 'up' | 'down'; reason?: string; at: string };
 }
 
 export interface HistoricalYearData {

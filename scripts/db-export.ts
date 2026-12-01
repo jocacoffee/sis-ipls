@@ -5,7 +5,7 @@
  * Uso:
  *   DATABASE_URL=postgresql://... npx tsx scripts/db-export.ts [--com-auditoria]
  *
- * Por padrão, não leva o histórico de auditoria, as permissões delegadas nem os
+ * Nunca leva o registro das interações com o chat de IA. Por padrão, também não leva o histórico de auditoria, as permissões delegadas nem os
  * campos com login/nome de usuário (validatedBy, createdBy...): o novo servidor começa com histórico limpo e os
  * administradores definidos em IPLS_ADMINS.
  */
@@ -26,6 +26,8 @@ const OUT = path.join(ROOT, 'data', 'database.json');
 const store = new PgStore(url);
 try {
   const db = await store.load();
+  // Registro do chat (perguntas e respostas) nunca vai para a base inicial
+  db.chatInteractions = [];
   if (!keepAudit) {
     db.auditLogs = [];
     db.userPermissions = [];

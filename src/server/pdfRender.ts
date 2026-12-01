@@ -22,6 +22,10 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import express, { Request, Response } from 'express';
+import { logger } from './obs/logger';
+import { pdfDuration, pdfRenders } from './obs/metrics';
+
+const log = logger('pdf');
 
 const MAX_HTML = 9 * 1024 * 1024;
 const MAX_PARALLEL = 2;
@@ -138,13 +142,19 @@ export function createPdfRouter() {
     const html = typeof req.body?.html === 'string' ? req.body.html : '';
     if (!/^\s*<!doctype html>/i.test(html)) return res.status(400).json({ error: 'HTML do relatório ausente.' });
     const name = String(req.body?.filename || 'relatorio.pdf').replace(/[^\w.\-]+/g, '_').slice(0, 120);
+    const t0 = Date.now();
     try {
       const pdf = await renderPdfFromHtml(html);
+      pdfRenders.inc({ result: 'ok' });
+      pdfDuration.observe((Date.now() - t0) / 1000);
+      log.info('PDF gerado', { ms: Date.now() - t0, kb: Math.round(pdf.length / 1024) });
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', `attachment; filename="${name.endsWith('.pdf') ? name : `${name}.pdf`}"`);
       res.send(pdf);
     } catch (e: any) {
-      console.error('[PDF]', e?.message || e);
+      pdfRenders.inc({ result: 'erro' });
+      pdfDuration.observe((Date.now() - t0) / 1000);
+      log.error('Falha ao gerar o PDF', { ms: Date.now() - t0, err: e });
       res.status(503).json({ error: e?.message || 'Falha ao gerar o PDF.' });
     }
   });
